@@ -21,9 +21,9 @@ def frames_for(profile, chunks):
 
 def detect(profile, train_chunks, chunk, suffix="", frames=None, root=None):
     """Boxes from detector(train_chunks) on one segment id."""
-    from . import detect as D
     out = RUNS / f"det{suffix}" / tag(train_chunks) / f"boxes_{profile}_{chunk}.parquet"
     if out.exists(): return pd.read_parquet(out)
+    from . import detect as D
     fr = frames or frames_for(profile, [chunk]); d = D.predict(RUNS / f"det{suffix}" / tag(train_chunks) / "best.pt", list(fr.values()))
     d = d.sort_values(["t", "x1"], ignore_index=True); d.to_parquet(out); return d
 
@@ -35,10 +35,10 @@ def train_net(profile, chunks, cfg=None, suffix=""):
 
 
 def infer_net(profile, net_chunks, det_chunks, chunk, suffix="", det_suffix=""):
-    from . import cropnet as N
     f = RUNS / f"net{suffix}" / tag(net_chunks) / f"pred_{profile}_d{tag(det_chunks)}_{chunk}.npz"
     if f.exists():
         z = np.load(f); return z["I"], z["B"], z["Z"]
+    from . import cropnet as N          # torch and LightGBM must never share a process (OpenMP clash on macOS)
     det = detect(profile, det_chunks, chunk, det_suffix)
     I, B, Z = N.predict(RUNS / f"net{suffix}" / tag(net_chunks) / "model.pt", det, frames_for(profile, [chunk]))
     np.savez(f, I=I, B=B, Z=Z); return I, B, Z

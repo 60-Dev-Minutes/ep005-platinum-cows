@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cow camera replay</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"></head>
+<body>
+<header><h1>One camera, sixteen cows</h1><p id="banner" role="note"></p><div id="score-mini"></div></header>
+<main>
+ <section id="cam" aria-label="Camera replay">
+  <canvas id="view" width="1920" height="1080" role="img" aria-label="Replay frame with camera answers"></canvas>
+  <div id="stamp"></div><div id="viewtag"></div>
+ </section>
+ <aside aria-label="Cows"><h2>What the camera says</h2><ul id="cows" role="listbox" aria-label="Pick a cow" tabindex="0"></ul></aside>
+ <section id="tl" aria-label="Aligned timelines">
+  <div id="focus"><strong id="fname"></strong><span id="fsay"></span><span id="fref"></span></div>
+  <div class="rows"><div class="lab"><span>Camera</span><span>Collar sensor</span><span>Human label</span></div><canvas id="lines" height="96" tabindex="0" role="slider" aria-label="Time"></canvas></div>
+  <div id="controls">
+   <button id="play" aria-pressed="false">Play</button><button id="prev">Back 15 s</button><button id="next">Forward 15 s</button>
+   <label>Speed <select id="speed"><option value="2">2 frames/s</option><option value="4" selected>4 frames/s</option><option value="10">10 frames/s</option></select></label>
+   <button id="dis">Next disagreement</button><button id="reveal" aria-pressed="false">Reveal human label</button>
+   <button id="swap">Switch to native view</button><button id="card">Scorecard</button>
+   <span id="legend"></span>
+  </div>
+ </section>
+</main>
+<dialog id="dlg" aria-label="Scorecard"><div id="sc"></div><button id="close">Close</button></dialog>
+<div id="tip" role="status"></div>
+<script src="ui.js"></script></body></html>

@@ -6,11 +6,11 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from .common import RUNS, ROOT, DATA
+from .common import device as pick_device
 from .crops import WIN, SIDE, stream
 
 CFG = dict(backbone="convnext_tiny.in12k_ft_in1k", res=224, epochs=8, per_epoch=16000, batch=64, lr=1.5e-4, wd=0.05,
-           ctx=1.2, jit=0.10, dim=(0.0, 0.7), dim_eval=0.35, smooth=0.05, seed=0)
+           ctx=1.2, jit=0.10, dim=(0.0, 0.7), dim_eval=0.35, smooth=0.05, seed=0, pretrained=True)
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 
 
@@ -70,15 +70,15 @@ def weights_for(df):
     return (fy ** -0.6) * (fc ** -0.3)
 
 
-def train(df, crops, out, WH, cfg=None, device="mps", log=print):
+def train(df, crops, out, WH, cfg=None, device=None, log=print):
     """df: rows of the crop store this model is entitled to (columns y, cow, box, row)."""
-    cfg = {**CFG, **(cfg or {})}; f = out / "model.pt"
+    cfg = {**CFG, **(cfg or {})}; f = out / "model.pt"; device = device or pick_device()
     if f.exists():
         return f
     out.mkdir(parents=True, exist_ok=True); torch.manual_seed(cfg["seed"]); rng = np.random.default_rng(cfg["seed"])
     df = df[df.y > 0].reset_index(drop=True); X = np.load(crops, mmap_mode="r"); g = geometry(df, *WH)
     wh = np.stack([df.x2 - df.x1, df.y2 - df.y1], 1).astype(np.float32); p = weights_for(df); p = p / p.sum()
-    net = CowNet(cfg["backbone"]).to(device).to(memory_format=torch.channels_last)
+    net = CowNet(cfg["backbone"], cfg["pretrained"]).to(device).to(memory_format=torch.channels_last)
     bb, hd = list(net.b.parameters()), [q for n, q in net.named_parameters() if not n.startswith("b.")]
     opt = torch.optim.AdamW([dict(params=bb, lr=cfg["lr"]), dict(params=hd, lr=cfg["lr"] * 6)], weight_decay=cfg["wd"])
     steps = cfg["epochs"] * cfg["per_epoch"] // cfg["batch"]
@@ -108,7 +108,7 @@ def train(df, crops, out, WH, cfg=None, device="mps", log=print):
                 for k, v in net.state_dict().items():
                     ema[k].lerp_(v, 1 - d) if v.dtype.is_floating_point else ema[k].copy_(v)
         if i % 200 == 0:
-            l = float(loss); run = l if run is None else .7 * run + .3 * l
+            l = float(loss.detach()); run = l if run is None else .7 * run + .3 * l
             log(f"  step {i}/{steps} loss {run:.3f} {cfg['batch']*(i+1)/(time.time()-t0):.0f} img/s", flush=True)
             if not np.isfinite(l): raise FloatingPointError("loss diverged")
     ex.shutdown()
@@ -117,7 +117,8 @@ def train(df, crops, out, WH, cfg=None, device="mps", log=print):
     return f
 
 
-def load(f, device="mps"):
+def load(f, device=None):
+    device = device or pick_device()
     k = torch.load(f, map_location="cpu", weights_only=True)
     n = CowNet(k["cfg"]["backbone"], pretrained=False); n.load_state_dict({a: b.float() if b.dtype.is_floating_point else b for a, b in k["sd"].items()})
     return n.to(device).eval(), k["cfg"], k["wh"]
@@ -130,9 +131,9 @@ def _fwd(net, cfg, WH, df, u, device):
     return a.log_softmax(1).cpu().numpy(), b.log_softmax(1).cpu().numpy(), e.cpu().numpy().astype(np.float16)
 
 
-def predict(f, det, frames, device="mps", WH=None):
+def predict(f, det, frames, device=None, WH=None):
     """Appends log-probabilities (id 16, behaviour 7) and the 256-d identity embedding for each detection."""
-    net, cfg, wh0 = load(f, device); WH = WH or wh0; det = det.reset_index(drop=True); n = len(det)
+    device = device or pick_device(); net, cfg, wh0 = load(f, device); WH = WH or wh0; det = det.reset_index(drop=True); n = len(det)
     I, B, Z = np.zeros((n, 16), np.float32), np.zeros((n, 7), np.float32), np.zeros((n, 256), np.float16)
     for ix, u in stream(det, frames):
         for k in range(0, len(ix), 256):

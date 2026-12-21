@@ -1,13 +1,15 @@
 """Paths, constants, clocks and fold definitions shared by every stage."""
 from __future__ import annotations
-import hashlib, json
+import hashlib, json, os
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA, RUNS, REPORTS = ROOT / "data", ROOT / "runs", ROOT / "reports"
+HOME = Path(os.environ.get("COWCAM_HOME", ROOT)).resolve()      # synthetic runs live in their own home
+DATA, RUNS, REPORTS = HOME / "data", HOME / "runs", HOME / "reports"
+SYNTHETIC = (HOME / "SYNTHETIC").exists()
 RAW = DATA / "raw"
 TZ = ZoneInfo("America/Chicago")
 CAM = 1
@@ -58,3 +60,10 @@ def sha(obj) -> str:
     if isinstance(obj, Path):
         return hashlib.sha256(obj.read_bytes()).hexdigest()
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def device():
+    d = os.environ.get("COWCAM_DEVICE")
+    if d: return d
+    import torch
+    return "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
