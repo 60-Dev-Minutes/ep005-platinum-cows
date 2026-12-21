@@ -20,10 +20,10 @@ function draw(){
   $("stamp").innerHTML=`${D.local[i]} <small>${D.date}, one frame every ${D.cadence} s</small>`;$("viewtag").textContent=view=="budget"?(D.synthetic?"Synthetic scene":"Simulated 1080p budget camera"):"Native 4480 x 2800 (for viewers only; the budget model never sees it)";
   const want=i,im=new Image;im.onload=()=>{if(want==i){img=im;frame()}};im.src=`frame/${view}/${D.t[i]}.jpg`;
   D.cows.forEach((c,k)=>{const l=$("cow"+k),p=D.cam[k][i],s=src(k,i);l.setAttribute("aria-selected",k==cow);const b=l.children[0];b.className=s;b.style.background=col(p);if(s!="unknown")b.style.borderColor=col(p);else b.style.borderColor="";
-    l.children[2].textContent=N[p];l.children[3].textContent=s=="observed"?`${Math.round(D.conf[k][i])}%`:s=="inferred"?"not in view":"lost";l.title=s=="observed"?"Seen now":`Last identified ${D.never[k][i]?"never in this segment":mins(D.age[k][i])+" ago"}`});
+    l.children[2].textContent=N[p];l.children[3].textContent=s=="observed"?`${Math.round(D.conf[k][i])}%`:s=="inferred"?"not identified":"lost";l.title=s=="observed"?"Seen now":`Last identified ${D.never[k][i]?"never in this segment":mins(D.age[k][i])+" ago"}`});
   $("cows").setAttribute("aria-activedescendant","cow"+cow);
   const p=D.cam[cow][i],s=src(cow,i);$("fname").textContent="Cow "+D.cows[cow];
-  $("fsay").textContent=s=="observed"?`Camera sees: ${N[p]} (${Math.round(D.conf[cow][i])}% confident)`:s=="inferred"?`Not in view. Inferred: ${N[p]}. ${D.never[cow][i]?"Not yet identified in this segment":"Last identified "+mins(D.age[cow][i])+" ago"}`:"Lost: the camera gives no answer";
+  $("fsay").textContent=s=="observed"?`Camera sees: ${N[p]} (${Math.round(D.conf[cow][i])}% confident)`:s=="inferred"?`Not identified in this frame. Inferred: ${N[p]}. ${D.never[cow][i]?"Not yet identified in this segment":"Last identified "+mins(D.age[cow][i])+" ago"}`:"Lost: the camera gives no answer";
   const h=D.truth[cow][i];$("fref").textContent=reveal?`Human label: ${h?N[h]:"out of the pen"}${D.sensor[cow]?`.  Collar sensor: ${N[D.sensor[cow][i]]}`:""}`:"What is she doing? Guess, then reveal.";
   $("reveal").setAttribute("aria-pressed",reveal);$("reveal").textContent=reveal?"Hide human label":"Reveal human label";lines();drawn=i}
 function frame(){const v=$("view"),g=v.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,1920,1080);

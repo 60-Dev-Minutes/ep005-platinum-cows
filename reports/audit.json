@@ -1,0 +1,128 @@
+{
+ "images and labels share timestamps": {
+  "ok": true,
+  "note": "5040 frames"
+ },
+ "budget frames complete": {
+  "ok": true,
+  "note": ""
+ },
+ "timestamps are unix seconds on the annotated day": {
+  "ok": true,
+  "note": ""
+ },
+ "every frame belongs to exactly one segment": {
+  "ok": true,
+  "note": ""
+ },
+ "cadence": {
+  "ok": true,
+  "note": "steps {15: 5039}"
+ },
+ "split file equals the authors' copy": {
+  "ok": true,
+  "note": ""
+ },
+ "file clock equals farm clock": {
+  "ok": true,
+  "note": ""
+ },
+ "boxes inside the frame": {
+  "ok": true,
+  "note": ""
+ },
+ "no box for a cow labelled out of the pen": {
+  "ok": true,
+  "note": "2 such boxes, ineligible by rule"
+ },
+ "no duplicate frames": {
+  "ok": true,
+  "note": "5040 distinct"
+ },
+ "manifest sample re-hashes": {
+  "ok": true,
+  "note": "5040 files listed"
+ },
+ "sensor clock lands on frame times": {
+  "ok": true,
+  "note": "5040 of 5040"
+ },
+ "only tags T01-T10 used": {
+  "ok": true,
+  "note": ""
+ },
+ "UWB motion aligns with walking labels at zero lag": {
+  "ok": true,
+  "note": "best lag 0 s"
+ },
+ "visibility": {
+  "note": "diagnostic from labels",
+  "overall": 0.7041745630659086,
+  "classes": {
+   "walking": {
+    "eligible": 1130,
+    "visible": 0.915929203539823,
+    "ceiling_if_silent": 0.9561200923787528
+   },
+   "standing": {
+    "eligible": 19149,
+    "visible": 0.9293957909029192,
+    "ceiling_if_silent": 0.9634060520760029
+   },
+   "feeding_up": {
+    "eligible": 5272,
+    "visible": 0.9442336874051593,
+    "ceiling_if_silent": 0.9713170731707317
+   },
+   "feeding_down": {
+    "eligible": 8720,
+    "visible": 0.939334862385321,
+    "ceiling_if_silent": 0.9687185855360416
+   },
+   "licking": {
+    "eligible": 530,
+    "visible": 0.9509433962264151,
+    "ceiling_if_silent": 0.9748549323017408
+   },
+   "drinking": {
+    "eligible": 928,
+    "visible": 0.9849137931034483,
+    "ceiling_if_silent": 0.992399565689468
+   },
+   "lying": {
+    "eligible": 40255,
+    "visible": 0.498993913799528,
+    "ceiling_if_silent": 0.6657717675913957
+   }
+  },
+  "mean_ceiling": 0.9275125812491619,
+  "by_cow": {
+   "1": 0.5762925598991173,
+   "2": 0.8933389544688027,
+   "3": 0.5832106038291606,
+   "4": 0.7976866456361724,
+   "5": 0.8833087149187593,
+   "6": 0.8136344449134656,
+   "7": 0.5190486213428752,
+   "8": 0.5140206620282521,
+   "9": 0.6214796132828919,
+   "10": 0.7851414098775855,
+   "11": 0.736764705882353,
+   "12": 0.7510513036164844,
+   "13": 0.8226995156875132,
+   "14": 0.6490414998946703,
+   "15": 0.7267552182163188,
+   "16": 0.594486531986532
+  }
+ },
+ "pixels_per_cow": {
+  "1080p width": 175.11428571428573,
+  "720p width": 116.74285714285715,
+  "480p width": 77.82857142857144,
+  "360p width": 58.371428571428574
+ },
+ "sensor_missing": {
+  "rows": 656,
+  "of": 47477
+ }
+}
