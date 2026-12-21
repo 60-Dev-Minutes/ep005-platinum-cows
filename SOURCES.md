@@ -1,0 +1,29 @@
+# Sources, licences and restrictions
+
+| Item | Pin | Licence | Used for |
+|---|---|---|---|
+| [MmCows dataset](https://huggingface.co/datasets/neis-lab/mmcows) (Vu et al., NeurIPS 2024 D&B) | `310667084905487154b66b2fe5fbaa992cf55e3a` | CC BY-NC-SA 4.0 | camera 1 imagery, human labels, UWB + head direction, authors' RGB predictions |
+| [Authors' code](https://github.com/neis-lab/mmcows) | `ccb44ba7c260059eae37bff5d6e96eee0992b790` | MIT (their code); it vendors Ultralytics YOLOv8, AGPL-3.0 | split boundaries (copied to `configs/official_split_s2.json`), scorers, wearable baseline |
+| Authors' UWB+HD forests | `sensor_model_weights.zip` at the dataset pin | CC BY-NC-SA 4.0 (dataset repository) | verification only |
+| Ultralytics 8.4.251 + `yolo11s.pt` (COCO) | release v8.4.0 | AGPL-3.0 | cow detector starting point |
+| timm `convnext_tiny.in12k_ft_in1k` | via Hugging Face Hub | Apache-2.0 | crop network starting point |
+| Paper | [abstract page](https://papers.nips.cc/paper/2024/hash/6d8f3f71b22f9d2e9320d7bdb73acea7-Abstract-Datasets_and_Benchmarks_Track.html) | authors | Table 3 thresholds, protocol text |
+
+**Not used:** cow gallery, pre-cropped boxes, authors' vision weights, other cameras (their labels and
+published predictions are read only by the paper reproduction), ankle data, other days.
+
+**Changes made to the data:** camera-1 frames are resized, padded and recompressed; boxes are converted to
+that canvas; labels are joined at frame times. Nothing is redistributed.
+
+**How integrity was checked:** archives store members uncompressed, so only the needed members were fetched
+by HTTP range from the pinned revision. Each was checked against the archive's CRC32 and hashed with SHA-256
+(`data/manifests/*.csv`: URL, revision, bytes, CRC32, SHA-256, licence, role). Because whole archives were
+not downloaded, the published whole-archive SHA-256 digests could **not** be checked.
+
+## Before anything is monetised
+- MmCows is **NonCommercial**. A monetised episode showing its footage, or footage derived from it, needs
+  written permission from the authors (NEIS Lab, Purdue). ShareAlike applies to adapted media.
+- Models trained here are derived from NC data. Treat the weights as non-commercial research artefacts.
+- Ultralytics is AGPL-3.0: a shipped or hosted product needs AGPL compliance or a commercial licence.
+- `python -m cowcam demo --synthetic` contains no research imagery and is the safe fallback for video.
+- This repository is public, so it holds code, configs and aggregate results only: no frames, labels or weights.
