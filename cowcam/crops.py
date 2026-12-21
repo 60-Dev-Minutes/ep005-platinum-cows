@@ -64,7 +64,7 @@ def store(G, profile="budget1080", workers=8):
     return f, q
 
 
-def stream(det, frames, workers=8, batch=512):
+def stream(det, frames, workers=4, batch=512):
     """Yield (row_index, uint8 crops) for detections; frames = {t: path}."""
     det = det.reset_index(drop=True)
     jobs = [(str(frames[t]), g.index.to_numpy(), g[["x1", "y1", "x2", "y2"]].to_numpy(), None, 0) for t, g in det.groupby("t")]

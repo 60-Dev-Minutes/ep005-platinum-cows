@@ -58,3 +58,14 @@ gives about 0.60 end to end. That is a development estimate, not a result.
 
 **10:32 Place prior rejected.** Each cow's favourite places, learned from training labels, lowered identity F1 on
 fold 1 validation at every weight (0.824 to 0.734). Weight fixed at 0. A stickier tracklet setting was added to the grid.
+
+**11:57 Fold 1 development (train 1-3, validation 4 only).** The validation selection reaches 0.656 with one network.
+Temporal LightGBM adds about 0.024 over single frames; inference for unseen cows adds about 0.05.
+Errors: feeding head-up versus head-down (about 680 confusions), licking (97 cow-times), hidden standing cows inferred as lying.
+Walking is 0.44 (collar: 0.07).
+**12:10 Ensemble option added.** Averaging the fold's full network with its three cross-fit pair networks (all trained only
+on the fold's training segments) raises fold 1 validation to 0.676. It becomes a selection option (single or four-network
+average), chosen per fold on validation like everything else. Lighter class weighting scored best, so the candidate set is
+now powers 0.15 / 0.3 / 0.5, a 31-leaf variant and a no-history variant. Differences of about 0.01 are noise at this sample size.
+**Bug avoided.** PyTorch and LightGBM crash when loaded in one process on macOS (duplicate OpenMP). Vision and
+temporal stages always run in separate processes.
