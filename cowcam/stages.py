@@ -7,7 +7,8 @@ import pandas as pd
 from .common import DATA, RUNS, folds, frame_times, segment_of
 from .degrade import frame_dir
 
-WH = {"budget1080": (1920, 1080), "native": (4480, 2800)}
+from .degrade import PROFILES
+WH = {"native": (4480, 2800), **{k: tuple(v["size"]) for k, v in PROFILES.items()}}
 
 
 def tag(chunks): return "".join(map(str, sorted(chunks)))

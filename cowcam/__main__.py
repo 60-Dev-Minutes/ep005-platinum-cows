@@ -78,7 +78,7 @@ def smoke():
 
 def main():
     p = argparse.ArgumentParser(prog="cowcam"); s = p.add_subparsers(dest="cmd", required=True)
-    for n, h in dict(doctor="machine and sandbox check", audit="verify data and clocks", smoke="synthetic CPU run, end to end", train="all fold networks and selection", freeze="hash the recipe before test inference", predict="label-blind test inference", evaluate="open the truth and score", report="regenerate plots and VERDICT.md, no GPU", status="what is done", resume="continue everything unfinished", all="one command, end to end", test="automated checks").items(): s.add_parser(n, help=h)
+    for n, h in dict(doctor="machine and sandbox check", audit="verify data and clocks", smoke="synthetic CPU run, end to end", train="all fold networks and selection", freeze="hash the recipe before test inference", predict="label-blind test inference", evaluate="open the truth and score", report="regenerate plots and VERDICT.md, no GPU", status="what is done", resume="continue everything unfinished", all="one command, end to end", test="automated checks", extras="after the verdict: native control, diagnostics, stress, pilot, reel, episode").items(): s.add_parser(n, help=h)
     q = s.add_parser("fetch", help="pinned, resumable download"); q.add_argument("--set", action="append"); q.add_argument("--budget-gb", type=float, default=60)
     q = s.add_parser("demo", help="local replay"); q.add_argument("--synthetic", action="store_true"); q.add_argument("--port", type=int, default=8765)
     a = p.parse_args(); c = a.cmd
@@ -112,7 +112,12 @@ def main():
         aud(); test(); train()
         if not (ROOT / "configs/frozen.json").exists(): freeze()
         predict(); ev(); rep(); status()
-    dict(doctor=doctor, fetch=fetch, audit=aud, smoke=smoke, train=train, freeze=freeze, predict=predict, evaluate=ev, report=rep, demo=demo, status=status, resume=resume, all=resume, test=test)[c]()
+    def extras():
+        from .evaluate import frozen_state
+        if not (REPORTS / "metrics.json").exists(): raise SystemExit("verdict first: python -m cowcam evaluate")
+        for m in (["cowcam.native", "train"], ["cowcam.native", "compare"], ["cowcam.diagnose"], ["cowcam.stress"], ["cowcam.pilot"], ["cowcam.reel"]): sub(*m, check=False)
+        from .extra import write; write(); from .episode import write as ep; ep(); rep()
+    dict(doctor=doctor, extras=extras, fetch=fetch, audit=aud, smoke=smoke, train=train, freeze=freeze, predict=predict, evaluate=ev, report=rep, demo=demo, status=status, resume=resume, all=resume, test=test)[c]()
 
 
 if __name__ == "__main__":
