@@ -17,6 +17,7 @@ def tensorise(det, B, asg, times, seg, WH):
     A["conf"][i, c] = k[d]; A["box"][i, c] = b[d]; A["beh"][i, c] = np.exp(B[d]); A["det"][i, c] = d
     A["times"], A["seg"], A["WH"] = np.asarray(times), np.asarray(seg), WH
     by = det.groupby("t").indices; A["all"] = [b[by[t][k[by[t]] > .25]] if t in by else np.zeros((0, 4)) for t in times]
+    P = np.exp(B); A["herd"] = np.stack([P[by[t][k[by[t]] > .25]].mean(0) if t in by and (k[by[t]] > .25).any() else np.full(7, np.nan) for t in times])
     return A
 
 
@@ -28,7 +29,14 @@ def features(A, lags=4, max_gap=60):
     cur = dict(cx=cx, by=by, w=w, h=h, asp=np.log(w / h)); add("vis", vis)
     for n in ("post", "margin", "link", "near", "conf"): add(n, A[n])
     for n, v in cur.items(): add(n, v)
-    for k, n in enumerate(BEH): add("p_" + n, A["beh"][..., k])
+    for k, n in enumerate(BEH): add("p_" + n, A["beh"][..., k]); add("herd_" + n, np.repeat(A["herd"][:, k:k + 1], 16, 1))
+    nn = np.full((T, 16), np.nan)
+    for t in range(T):
+        o = A["all"][t]; v = vis[t]
+        if len(o) > 1 and v.any():
+            c = (b[t, v, :2] + b[t, v, 2:]) / 2; oc = (o[:, :2] + o[:, 2:]) / 2; d = np.linalg.norm(c[:, None] - oc[None], axis=2); d[d < 1] = np.inf
+            nn[t, v] = d.min(1) / np.sqrt((b[t, v, 2] - b[t, v, 0]) * (b[t, v, 3] - b[t, v, 1]))
+    add("nn_dist", nn)
     # causal state sweep
     z = lambda *s: np.full((T, 16, *s), np.nan); last_box, last_p, age, nobs = z(4), z(7), z(), np.zeros((T, 16)); prev_box, prev_age = z(4), z()
     e5, e9, m9, since, occ, vfrac = z(7), z(7), z(), z(), z(), z(); start = np.zeros(T); nv = np.zeros(T)
