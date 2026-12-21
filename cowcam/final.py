@@ -9,7 +9,7 @@ from .common import CAM, COWS, RUNS, folds, frame_times, local, segment_of, sha
 from .degrade import frame_dir
 from .stages import WH, detect, infer_net, plan, tag, train_net
 
-ASSOC = [dict(alpha=a, lam=l, tau=t, conf=c) for a in (0.4, 0.8) for l in (0.3, 1.0) for t in (0.15, 0.35) for c in (0.2, 0.4)]
+ASSOC = [dict(alpha=a, lam=l, tau=t, conf=c, eps=e, beta=b) for a in (0.5, 0.8) for l in (0.5, 1.0) for t in (0.2, 0.35) for c in (0.25, 0.4) for e in (0.01, 0.03) for b in (0.0,)]
 MODELS = {"lgbm_p3": dict(power=0.3), "lgbm_p5": dict(power=0.5), "lgbm_p7": dict(power=0.7),
           "lgbm_p5_nolag": dict(power=0.5, drop=("p_walk_", "p_stand_", "p_fup_", "p_fdn_", "p_lick_", "p_drink_", "p_lie_", "vis_", "step_", "e5_", "e9_"))}
 
@@ -23,7 +23,7 @@ def outputs(fold, profile="budget1080", net="", det=""):
     """{chunk: (detections, id logp, beh logp, embedding)} for train (cross-fitted) and val."""
     cross, tr, val, _ = plan(fold); o = {}
     for c in [*tr, val]:
-        I, B, Z = infer_net(profile, cross.get(c, tr), tr, c, net, det); o[c] = (detect(profile, tr, c, det), I, B, Z)
+        w = cross.get(c, tr); I, B, Z = infer_net(profile, w, w, c, net, det); o[c] = (detect(profile, w, c, det), I, B, Z)
     return o
 
 
@@ -35,10 +35,17 @@ def match(asg, det, L):
     return ok / a.x1_g.notna().sum(), ok / max(1, a.x1.notna().sum())
 
 
-def build(o, profile, chunks, assoc):
+def priors(Y, profile, chunks, cross):
+    """Place prior for each scored segment from training labels it is entitled to (cross-fitted inside training)."""
+    from .associate import place_prior
+    from .crops import label_boxes
+    B = label_boxes(Y[Y.chunk.isin(chunks)], profile); return {c: place_prior(B[B.chunk.isin(w)], WH[profile]) for c, w in cross.items()}
+
+
+def build(o, profile, chunks, assoc, pri):
     keys, X = [], []
     for c in chunks:
-        ts, seg = clock(profile, c); k, x, cols = behave.table(o[c][0], o[c][1], o[c][2], ts, seg, WH[profile], assoc); k["chunk"] = c; keys.append(k); X.append(x)
+        ts, seg = clock(profile, c); k, x, cols = behave.table(o[c][0], o[c][1], o[c][2], ts, seg, WH[profile], assoc, pri[c]); k["chunk"] = c; keys.append(k); X.append(x)
     return pd.concat(keys, ignore_index=True), np.concatenate(X), cols
 
 
@@ -54,12 +61,13 @@ def select(fold, profile="budget1080", net="", det="", assoc_grid=None, models=N
     from .truth import dev
     d = RUNS / out / f"fold_{fold}"; f = d / "model.joblib"
     if f.exists(): return json.loads((d / "selection.json").read_text())
-    t0 = time.time(); _, tr, val, _ = plan(fold); o = outputs(fold, profile, net, det); Yt, Yv = dev(fold, "train"), dev(fold, "val"); Y = pd.concat([Yt, Yv])
+    t0 = time.time(); cross, tr, val, _ = plan(fold); o = outputs(fold, profile, net, det); Yt, Yv = dev(fold, "train"), dev(fold, "val"); Y = pd.concat([Yt, Yv])
+    pri = priors(Yt, profile, tr, {**cross, val: tr})
     L = label_boxes(Yv[Yv.y > 0], profile)[["t", "cow", "x1", "y1", "x2", "y2"]]; ts, seg = clock(profile, val); A = []
     for a in assoc_grid or ASSOC:
-        r, p = match(associate.run(o[val][0], o[val][1], ts, seg, **a), o[val][0], L); A.append(dict(params=a, recall=r, precision=p, f1=2 * r * p / (r + p + 1e-9)))
+        r, p = match(associate.run(o[val][0], o[val][1], ts, seg, prior=pri[val], WH=WH[profile], **a), o[val][0], L); A.append(dict(params=a, recall=r, precision=p, f1=2 * r * p / (r + p + 1e-9)))
     A.sort(key=lambda r: -r["f1"]); assoc = A[0]["params"]
-    kt, Xt, cols = build(o, profile, tr, assoc); kv, Xv, _ = build(o, profile, [val], assoc); yt, use = rows_for_training(kt, Y); yv, _ = rows_for_training(kv, Y); e = yv > 0
+    kt, Xt, cols = build(o, profile, tr, assoc, pri); kv, Xv, _ = build(o, profile, [val], assoc, pri); yt, use = rows_for_training(kt, Y); yv, _ = rows_for_training(kv, Y); e = yv > 0
     R, fitted = [], {}
     def try_(name, P, m):
         for T in behave.TIMEOUTS:
@@ -70,12 +78,12 @@ def select(fold, profile="budget1080", net="", det="", assoc_grid=None, models=N
         m = behave.Booster(**kw).fit(Xt[use], yt[use], kt.chunk.to_numpy()[use], cols); try_(n, m.proba(Xv), m); log(f"  fold {fold} {n}: oof {m.oof_score:.3f} val {max(r['macro_f1'] for r in R if r['model']==n):.3f}", flush=True)
     R.sort(key=lambda r: (-round(r["macro_f1"], 4), -r["coverage"], r["timeout"])); best = R[0]
     s = dict(fold=fold, profile=profile, assoc=assoc, assoc_ranking=A[:5], chosen=best, ranking=R, seconds=time.time() - t0, net=net, det=det)
-    d.mkdir(parents=True, exist_ok=True); joblib.dump(dict(model=fitted[best["model"]], cols=cols, assoc=assoc, timeout=best["timeout"], name=best["model"], fold=fold, profile=profile, net=net, det=det), f)
+    d.mkdir(parents=True, exist_ok=True); joblib.dump(dict(model=fitted[best["model"]], cols=cols, assoc=assoc, prior=pri[val], timeout=best["timeout"], name=best["model"], fold=fold, profile=profile, net=net, det=det), f)
     (d / "selection.json").write_text(json.dumps(s, indent=1)); return s
 
 
 def apply(M, det, I, B, ts, seg, wh):
-    k, X, cols = behave.table(det, I, B, ts, seg, wh, M["assoc"]); assert cols == M["cols"]
+    k, X, cols = behave.table(det, I, B, ts, seg, wh, M["assoc"], M.get("prior")); assert cols == M["cols"]
     if M["model"] is None:
         P = X[:, [cols.index("p_" + n) for n in temporal.BEH]]; P = np.where(np.isnan(P), np.eye(7)[6], P)
     else: P = M["model"].proba(X)

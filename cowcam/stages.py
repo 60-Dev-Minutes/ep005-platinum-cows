@@ -50,11 +50,11 @@ def plan(fold):
 
 
 def dev_fold(fold, profile="budget1080", cfg=None, suffix="", det_suffix="", root="yolo", log=print):
+    """Detector and crop network for the fold, plus cross-fitted pairs so every training segment is scored out of sample."""
     from . import detect as D
     cross, tr, val, _ = plan(fold)
-    D.train(tr, root=root, out=f"det{det_suffix}")
-    for c in [*tr, val]: detect(profile, tr, c, det_suffix)
-    log("detections done", time.strftime("%X"), flush=True)
-    train_net(profile, tr, cfg, suffix); infer_net(profile, tr, tr, val, suffix, det_suffix); log("main net done", time.strftime("%X"), flush=True)
+    D.train(tr, root=root, out=f"det{det_suffix}"); detect(profile, tr, val, det_suffix)
+    train_net(profile, tr, cfg, suffix); infer_net(profile, tr, tr, val, suffix, det_suffix); log("fold model done", time.strftime("%X"), flush=True)
     for c, others in cross.items():
-        train_net(profile, others, cfg, suffix); infer_net(profile, others, tr, c, suffix, det_suffix); log("cross net", others, time.strftime("%X"), flush=True)
+        D.train(others, root=root, out=f"det{det_suffix}"); detect(profile, others, c, det_suffix)
+        train_net(profile, others, cfg, suffix); infer_net(profile, others, others, c, suffix, det_suffix); log("cross-fit", others, "->", c, time.strftime("%X"), flush=True)

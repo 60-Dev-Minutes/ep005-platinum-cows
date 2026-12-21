@@ -11,9 +11,9 @@ LGB = dict(objective="multiclass", num_class=7, learning_rate=0.05, num_leaves=1
            bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, max_bin=127, verbose=-1, deterministic=True, force_row_wise=True, num_threads=6)
 
 
-def table(det, I, B, times, seg, WH, assoc=None):
-    """Label-free: detections + network outputs -> causal per cow-time feature table."""
-    a = associate.run(det, I, times, seg, **(assoc or {}))
+def table(det, I, B, times, seg, WH, assoc=None, prior=None):
+    """Label-free at inference: detections + network outputs (+ a place prior fitted on training labels) -> causal features."""
+    a = associate.run(det, I, times, seg, prior=prior, WH=WH, **(assoc or {}))
     return temporal.features(temporal.tensorise(det, B, a, times, seg, WH))
 
 

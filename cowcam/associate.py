@@ -10,7 +10,23 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import linear_sum_assignment
 
-PARAMS = dict(conf=0.25, alpha=0.6, eps=0.03, iou=0.45, lam=0.5, tau=0.30, max_gap=60, sink=8)
+PARAMS = dict(conf=0.25, alpha=0.6, eps=0.03, iou=0.45, lam=0.5, tau=0.30, max_gap=60, sink=8, beta=0.0)
+GRID = (24, 14)
+
+
+def place_prior(boxes, WH, smooth=1.2, k=2.0):
+    """log p(cow | where her box stands), from training-segment human boxes only. boxes: cow,x1,y1,x2,y2."""
+    from scipy.ndimage import gaussian_filter
+    H = np.zeros((16, GRID[1], GRID[0]))
+    gx = np.clip(((boxes.x1 + boxes.x2) / 2 / WH[0] * GRID[0]).astype(int), 0, GRID[0] - 1); gy = np.clip((boxes.y2 / WH[1] * GRID[1]).astype(int), 0, GRID[1] - 1)
+    np.add.at(H, (boxes.cow.to_numpy() - 1, gy.to_numpy(), gx.to_numpy()), 1)
+    H = np.stack([gaussian_filter(h, smooth) for h in H]) + k / (GRID[0] * GRID[1]); H /= H.sum((1, 2), keepdims=True)
+    P = H / H.sum(0, keepdims=True); return np.log(P * 16)        # relative to a uniform cow
+
+
+def lookup(prior, b, WH):
+    gx = np.clip(((b[:, 0] + b[:, 2]) / 2 / WH[0] * GRID[0]).astype(int), 0, GRID[0] - 1); gy = np.clip((b[:, 3] / WH[1] * GRID[1]).astype(int), 0, GRID[1] - 1)
+    return prior[:, gy, gx].T
 
 
 def iou(a, b):
@@ -29,9 +45,9 @@ def _soft_exclusive(L, n):
     return P
 
 
-def run(det, I, times, seg, **kw):
+def run(det, I, times, seg, prior=None, WH=(1920, 1080), **kw):
     """det: t,x1..y2,conf; I: log p(id). Returns det row index, cow, posterior, margin, tracklet stats."""
-    p = {**PARAMS, **kw}; out = []
+    p = {**PARAMS, **kw}; out = []; place = prior
     box = det[["x1", "y1", "x2", "y2"]].to_numpy(float); keep = det.conf.to_numpy() >= p["conf"]
     by = {t: ix[keep[ix]] for t, ix in det.groupby("t").indices.items()}
     state = None; last_t = last_s = None
@@ -51,6 +67,7 @@ def run(det, I, times, seg, **kw):
             pc = (pb[:, :2] + pb[:, 2:]) / 2
             near = np.linalg.norm(c[:, None] - pc[None], axis=2).min(1) / sz
         L = p["alpha"] * I[ix] + np.log(prior + 1e-6)
+        if p["beta"] and place is not None: L = L + p["beta"] * lookup(place, b, WH)
         seen = ct >= 0
         if seen.any() and p["lam"] > 0:
             cc = (cb[:, :2] + cb[:, 2:]) / 2; d = np.linalg.norm(c[:, None] - np.nan_to_num(cc)[None], axis=2) / sz[:, None]

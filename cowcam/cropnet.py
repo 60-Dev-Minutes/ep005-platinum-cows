@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from .common import device as pick_device
 from .crops import WIN, SIDE, stream
 
-CFG = dict(backbone="convnext_tiny.in12k_ft_in1k", res=224, epochs=8, per_epoch=16000, batch=64, lr=1.5e-4, wd=0.05,
+CFG = dict(backbone="convnext_tiny.in12k_ft_in1k", res=224, epochs=5, per_epoch=16000, batch=64, lr=1.5e-4, wd=0.05,
            ctx=1.2, jit=0.10, dim=(0.0, 0.7), dim_eval=0.35, smooth=0.05, seed=0, pretrained=True)
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)
 

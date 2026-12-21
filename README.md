@@ -1,0 +1,36 @@
+# EP005: can a NZ$50 camera replace a smart cow collar?
+
+A **simulation** on public research footage: one fixed camera above a dairy pen, degraded to a budget 1080p
+profile, against neck-mounted UWB location and head-direction sensors. It answers *which cow did what, and when*,
+scored against human labels.
+The dataset is [MmCows](https://huggingface.co/datasets/neis-lab/mmcows) (CC BY-NC-SA 4.0): one barn in Indiana,
+25 July 2023, 16 cows. NZ$50 is a price hypothesis for the camera only. No real budget camera was tested.
+
+Results: [`reports/VERDICT.md`](reports/VERDICT.md). Rules: [`PROTOCOL.md`](PROTOCOL.md). Log: [`RUN_LOG.md`](RUN_LOG.md).
+Licences: [`SOURCES.md`](SOURCES.md). Episode material: [`docs/EPISODE.md`](docs/EPISODE.md).
+
+## Quick start (macOS, Apple Silicon; CPU works but is slow)
+
+```bash
+python3 -m venv .bootstrap && .bootstrap/bin/pip install uv
+.bootstrap/bin/uv venv --python 3.12 .venv && .bootstrap/bin/uv pip install --python .venv/bin/python -r requirements.lock
+.venv/bin/python -m cowcam doctor      # machine, accelerator, label-blind sandbox
+.venv/bin/python -m cowcam smoke       # synthetic world through the real pipeline on CPU, about 2 min
+.venv/bin/python -m cowcam all         # fetch (~13 GB), audit, test, train, freeze, blind predict, evaluate, report
+.venv/bin/python -m cowcam status      # what is finished; `resume` continues where it stopped
+.venv/bin/python -m cowcam demo        # local replay at http://127.0.0.1:8765 (no network exposure)
+.venv/bin/python -m cowcam demo --synthetic --port 8766   # licence-safe demo with drawn shapes
+```
+
+| Command | Does |
+|---|---|
+| `doctor` | records OS, chip, RAM, disk, torch, MPS/CUDA; checks that the sandbox hides labels |
+| `fetch` | pinned, resumable range download with per-file CRC32 and SHA-256 manifest; builds budget frames |
+| `audit` | clocks, cadence, segments, duplicates, boxes, sensor alignment, visibility ceilings |
+| `test` | scorer fixtures, time and split rules, causality, medal refusal (`pytest`) |
+| `train` | detector and crop network per fold plus cross-fitted pairs; automated validation selection |
+| `freeze` | hashes code, recipe and selections in `configs/frozen.json`; prediction refuses to run without it |
+| `predict` | test inference in a macOS sandbox that cannot read labels, sensors, native frames or other cameras |
+| `evaluate` / `report` | opens the truth, writes `reports/` (no GPU needed) |
+
+Large data, frames, labels, weights and the replay export stay under `data/`, `runs/` and `reports/local/`, all git-ignored.
