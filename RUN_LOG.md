@@ -102,3 +102,11 @@ camera 0.7007, collar 0.7367, difference -0.0360 (-0.055 to -0.017). Coverage 10
 
 **Video.** `cowcam/promo.py` renders a 56-second before-and-now film in two cuts. The half hour and the freeze-frame are picked by
 rule; the first freeze-frame rule was dropped because it selected for mistakes. The footage cut stays local (CC BY-NC-SA).
+
+**22:55 to 00:11 Last checks finished** (23 December), with no failures. All use the frozen models; none can change the level.
+- *Worse pictures, no retraining:* 720p 0.681, 480p 0.641, 360p 0.585, heavier compression 0.681, soft focus 0.568, sensor noise 0.669,
+  low light 0.636, dirty lens 0.501. Each was rescored from the raw labels without this codebase: identical.
+- *Dense pilot,* fold 4, 12:00 to 13:12, 31 walking bouts: 0.616 with 15 s inputs, 0.636 with 1 s history (walking 0.444 to 0.561).
+  No cow licked in that window, so licking counts as zero in both averages. A direction, not a result.
+- *Speed:* 50 ms a frame at the median on the M4 Max. The first attempt crashed on a frame with no cows in it; fixed.
+- `scripts/finish.sh` waited on any process that mentioned the training command, including a shell. It now matches the process itself.

@@ -43,7 +43,7 @@ def write():
         L += ["**Zero-shot stress tests.** Budget-trained models, no retraining, identical test timestamps, all 16 cows:", "", "| Input | Macro F1 | Coverage |", "|---|---|---|", *[f"| {PLAIN[p]} | {f:.3f} | {c:.1%} |" for p, f, c in rows], ""]
     if (p := j("pilot.json")):
         a, b = p["15 s inputs"], p["plus 1 s history"]
-        L += [f"**Dense pilot.** Fold 4 only, {p['rows']['test']:,} test cow-times between 12:00 and 13:12, {p['walking_bouts_in_test_window']} walking bouts. 15 s inputs: {a['macro_f1']:.3f} (walking {a['f1']['walking']:.3f}); plus 1 s history: {b['macro_f1']:.3f} (walking {b['f1']['walking']:.3f}). Too small to claim more than a direction.", ""]
+        L += [f"**Dense pilot.** Fold 4 only, {p['rows']['test']:,} test cow-times between 12:00 and 13:12, {p['walking_bouts_in_test_window']} walking bouts. 15 s inputs: {a['macro_f1']:.3f} (walking {a['f1']['walking']:.3f}); plus 1 s history: {b['macro_f1']:.3f} (walking {b['f1']['walking']:.3f}). " + ("No cow licked in that window, so licking counts as zero in both averages. " if not a["support"]["licking"] else "") + "Too small to claim more than a direction.", ""]
     if (v := j("speed.json")):
         L += [f"**Speed.** {v['detect_ms'] + v['name_and_behaviour_ms']:.0f} ms per frame at the median, {v['p95_total_ms']:.0f} ms at the 95th percentile, for about {v['boxes_per_frame']:.0f} boxes, against one frame every 15 seconds. {v['weights_mb']:.0f} MB of weights, {v['gpu_memory_gb']:.1f} GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.", ""]
     t, idle = gpu_hours()

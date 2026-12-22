@@ -8,6 +8,12 @@ from .report import NICE
 F = ROOT / "docs/SUMMARY.md"
 
 
+def _lens(st, done, names):
+    """Which cheaper or dirtier pictures still score above the Silver line."""
+    say = lambda P: "; ".join(names[p][0].lower() + names[p][1:].split(",")[0] for p in P); hi = [p for p in done if st[p]["macro_f1"] > .632]; lo = [p for p in done if p not in hi]
+    return [f"  Still above the Silver line of 0.632: {say(hi)}. Below it: {say(lo)}. Keeping the lens clean and in focus matters more than resolution.", ""] if hi and lo and min(st[p]["macro_f1"] for p in ("blur", "obstruct")) < min(st[p]["macro_f1"] for p in ("s720", "s480", "s360")) else []
+
+
 def write():
     from .extra import PLAIN, gpu_hours
     from .stress import STRESS
@@ -22,7 +28,7 @@ def write():
           "3. **Training.** 15 detectors and 15 recognition networks, arranged so that every hour is judged only by models that never saw it.", "4. **One test.** The recipe was frozen, then run once on the test hours, with the labels and collar data locked away from the program.", "5. **Second opinion.** Separate code, using only the raw labels, gives the same scores (`scripts/independent_score.py`).", "6. **Checks after the result.** Listed below. None of them can change the level.", "", "## What the checks showed", ""]
     if nat: L.append(f"- **Picture quality is not the limit.** On the same cows, full-resolution images name {nat['native']['id_accuracy']:.1%} correctly and budget images {nat['budget1080']['id_accuracy']:.1%}.")
     done = [p for p in STRESS if st and p in st]
-    if done: L += ["- **Worse cameras,** with no retraining:", "", "| Picture | Score |", "|---|---|", f"| {PLAIN['budget1080']} | {st['budget1080']['macro_f1']:.3f} |", *[f"| {PLAIN[p]} | {st[p]['macro_f1']:.3f} |" for p in done], ""] + ([f"  Still running: {'; '.join(PLAIN[p][0].lower() + PLAIN[p][1:] for p in STRESS if p not in done)}.", ""] if len(done) < len(STRESS) else [])
+    if done: L += ["- **Worse cameras,** with no retraining:", "", "| Picture | Score |", "|---|---|", f"| {PLAIN['budget1080']} | {st['budget1080']['macro_f1']:.3f} |", *[f"| {PLAIN[p]} | {st[p]['macro_f1']:.3f} |" for p in done], ""] + ([f"  Still running: {'; '.join(PLAIN[p][0].lower() + PLAIN[p][1:] for p in STRESS if p not in done)}.", ""] if len(done) < len(STRESS) else _lens(st, done, PLAIN))
     if sc: n, q = sc["natural_control"], sc["cue_removal"]; L.append(f"- **It mostly recognises the cow, not her hardware.** Cows without research sensors are named correctly {n['bare_cows']:.0%} of the time, cows with them {n['sensor_cows']:.0%}. With the ear tags painted out, accuracy is {q['ear tags painted out']:.0%}, against {q['as seen']:.0%} untouched. One caution: when it is wrong, it picks a cow with the same equipment {sc['confusions']['within_same_group']:.0%} of the time, where chance would give {sc['confusions']['expected_if_hardware_is_irrelevant']:.0%}.")
     if cal: L.append(f"- **Its confidence is roughly honest.** For cows it has identified it claims {cal['observed']['mean_confidence']:.0%} and is right {cal['observed']['accuracy']:.0%} of the time.")
     if sim: L.append(f"- **Simple tricks do not get there.** Guessing from where a cow stands scores {sim['place_only']['macro_f1']:.3f}. Single frames with no memory score {sim['single_frame']['macro_f1']:.3f}.")

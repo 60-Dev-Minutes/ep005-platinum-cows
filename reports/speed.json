@@ -1,0 +1,11 @@
+{
+ "frames": 69,
+ "boxes_per_frame": 16.39189189189189,
+ "detect_ms": 8.214375004172325,
+ "name_and_behaviour_ms": 41.49220802355558,
+ "p95_total_ms": 76.83235821314153,
+ "gpu_memory_gb": 1.27787008,
+ "process_memory_gb": 0.79183872,
+ "weights_mb": 75.716045,
+ "machine": "Apple M4 Max, other jobs may have been running"
+}

@@ -1,0 +1,50 @@
+{
+ "15 s inputs": {
+  "macro_f1": 0.6160001445027915,
+  "f1": {
+   "walking": 0.4444444444444444,
+   "standing": 0.9170628631801373,
+   "feeding_up": 0.654434250764526,
+   "feeding_down": 0.8504672897196262,
+   "licking": 0.0,
+   "drinking": 0.45112781954887216,
+   "lying": 0.9944643438619343
+  },
+  "support": {
+   "walking": 35,
+   "standing": 998,
+   "feeding_up": 144,
+   "feeding_down": 324,
+   "licking": 0,
+   "drinking": 43,
+   "lying": 3064
+  }
+ },
+ "plus 1 s history": {
+  "macro_f1": 0.6362104356166937,
+  "f1": {
+   "walking": 0.5614035087719298,
+   "standing": 0.9179299529534762,
+   "feeding_up": 0.668769716088328,
+   "feeding_down": 0.8611111111111112,
+   "licking": 0.0,
+   "drinking": 0.45161290322580644,
+   "lying": 0.9926458571662037
+  },
+  "support": {
+   "walking": 35,
+   "standing": 998,
+   "feeding_up": 144,
+   "feeding_down": 324,
+   "licking": 0,
+   "drinking": 43,
+   "lying": 3064
+  }
+ },
+ "walking_bouts_in_test_window": 31,
+ "rows": {
+  "train": 6912,
+  "test": 4608
+ },
+ "note": "Exploratory. One fold, about 1.2 h of test footage; not eligible for any tier."
+}

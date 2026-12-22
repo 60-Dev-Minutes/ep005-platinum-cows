@@ -101,6 +101,17 @@ So it does not depend on the sensors or the tags. A small hardware cue cannot be
 |---|---|---|
 | Budget camera, 1080p (the official run) | 0.696 | 100.0% |
 | 720p | 0.681 | 99.7% |
+| 480p | 0.641 | 99.8% |
+| 360p | 0.585 | 99.7% |
+| Heavier compression (JPEG 30) | 0.681 | 100.0% |
+| Soft focus | 0.568 | 99.9% |
+| Sensor noise | 0.669 | 100.0% |
+| Low light, about a third of the brightness | 0.636 | 100.0% |
+| Dirty lens, 15% covered | 0.501 | 99.2% |
 
-**Compute.** 9.2 accelerator-hours used of a 24-hour budget (the ledger shows 12.3; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
+**Dense pilot.** Fold 4 only, 4,608 test cow-times between 12:00 and 13:12, 31 walking bouts. 15 s inputs: 0.616 (walking 0.444); plus 1 s history: 0.636 (walking 0.561). No cow licked in that window, so licking counts as zero in both averages. Too small to claim more than a direction.
+
+**Speed.** 50 ms per frame at the median, 77 ms at the 95th percentile, for about 16 boxes, against one frame every 15 seconds. 76 MB of weights, 1.3 GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.
+
+**Compute.** 10.4 accelerator-hours used of a 24-hour budget (the ledger shows 13.5; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
 
