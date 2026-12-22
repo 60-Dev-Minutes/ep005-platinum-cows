@@ -14,21 +14,42 @@ So it does not depend on the sensors or the tags. A small hardware cue cannot be
 
 **Zero-shot stress tests.** Budget-trained models, no retraining, identical test timestamps, all 16 cows:
 
-| Input | Macro F1 | Coverage |
-|---|---|---|
-| Budget camera, 1080p (the official run) | 0.696 | 100.0% |
-| 720p | 0.681 | 99.7% |
-| 480p | 0.641 | 99.8% |
-| 360p | 0.585 | 99.7% |
-| Heavier compression (JPEG 30) | 0.681 | 100.0% |
-| Soft focus | 0.568 | 99.9% |
-| Sensor noise | 0.669 | 100.0% |
-| Low light, about a third of the brightness | 0.636 | 100.0% |
-| Dirty lens, 15% covered | 0.501 | 99.2% |
+| Input | Macro F1 | Coverage | Cow, pixels | Likeness |
+|---|---|---|---|---|
+| Budget camera, 1080p (the official run) | 0.696 | 100.0% | 181 | 0.97 |
+| 720p | 0.681 | 99.7% | 121 | 0.93 |
+| 480p | 0.641 | 99.8% | 80 | 0.87 |
+| 360p | 0.585 | 99.7% | 60 | 0.80 |
+| Heavier compression (JPEG 30) | 0.681 | 100.0% | 181 | 0.92 |
+| Soft focus | 0.568 | 99.9% | 181 | 0.79 |
+| Sensor noise | 0.669 | 100.0% | 181 | 0.78 |
+| Low light, about a quarter of the brightness | 0.636 | 100.0% | 181 | 0.36 |
+| Dirty lens, 15% covered | 0.501 | 99.2% | 181 | 0.87 |
 
-**Dense pilot.** Fold 4 only, 4,608 test cow-times between 12:00 and 13:12, 31 walking bouts. 15 s inputs: 0.616 (walking 0.444); plus 1 s history: 0.636 (walking 0.561). No cow licked in that window, so licking counts as zero in both averages. Too small to claim more than a direction.
+Likeness is structural similarity to the clean 1080p picture inside the pen, 1.00 being identical. It does not predict the score well: the dirty lens keeps most of the picture but hides one busy corner. Retraining on worse pictures was not tried.
+
+**Dense pilot.** Fold 4 only, 4,608 test cow-times between 12:00 and 13:12, 31 walking bouts. 15 s inputs 0.616 (walking 0.444); plus 1 s history 0.636 (walking 0.561); plus 2 s history 0.640 (walking 0.635); plus 10 s history 0.627 (walking 0.537). No cow licked in that window, so licking counts as zero in every average. Too small to claim more than a direction.
+
+**Other designs,** validation hours, five folds, settings fitted on training hours. None beat the one used:
+
+| Choice | Used | Tried instead |
+|---|---|---|
+| Naming a cow in one picture | trained identity head, 84.3% right | gallery of example views per cow 83.6%; both together 83.9% |
+| What the pictures are read by | network trained on these cows: names 83%, behaviour 0.725 | generic image features with a light classifier: 24%, 0.575 |
+| Memory over time | boosted trees, 0.676 to 0.686 with one setting for all folds | single frames 0.668; transition model 0.669; small recurrent network over 120 s 0.664 |
+
+The trees lead by only 0.01 to 0.02. With settings chosen per fold on these same hours they reach 0.701, which flatters them. Averaging them with the recurrent network gives 0.686. Only one recurrent design was tried.
+
+**How often to look before deciding,** validation hours, five folds, two seeds, history from the same camera's 1 Hz archive:
+
+| Frames before each decision | Macro F1 | Walking | Licking |
+|---|---|---|---|
+| No history between decisions | 0.695 | 0.42 | 0.52 |
+| 1 frame a second | 0.704 | 0.50 | 0.48 |
+| 1 frame every 2 seconds | 0.701 | 0.49 | 0.48 |
+| 1 frame every 4 seconds | 0.693 | 0.48 | 0.44 |
 
 **Speed.** 50 ms per frame at the median, 77 ms at the 95th percentile, for about 16 boxes, against one frame every 15 seconds. 76 MB of weights, 1.3 GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.
 
-**Compute.** 10.4 accelerator-hours used of a 24-hour budget (the ledger shows 13.5; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
+**Compute.** 10.6 accelerator-hours used of a 24-hour budget (the ledger shows 13.6; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
 

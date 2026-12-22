@@ -9,8 +9,12 @@
 | timm `convnext_tiny.in12k_ft_in1k` | via Hugging Face Hub | Apache-2.0 | crop network starting point |
 | Paper | [abstract page](https://papers.nips.cc/paper/2024/hash/6d8f3f71b22f9d2e9320d7bdb73acea7-Abstract-Datasets_and_Benchmarks_Track.html) | authors | Table 3 thresholds, protocol text |
 
-**Not used:** cow gallery, pre-cropped boxes, authors' vision weights, other cameras (their labels and
-published predictions are read only by the paper reproduction), ankle data, other days.
+**Fetched after the verdict, same camera, same pin and licence:** the 1, 2 and 4 seconds before each decision on 25 July
+(12.8 GB, `data/manifests/burst.csv`), used on development hours only; and one frame a minute from 23, 24 and 26 July
+(3.0 GB, `data/manifests/days.csv`), unlabelled and not yet used by any model.
+
+**Not used:** cow gallery, pre-cropped boxes, authors' vision weights, ankle data, and the imagery of other cameras. Their
+labels and published predictions are read only by the paper reproduction, and their boxes are counted in `docs/AUDIT.md`.
 
 **Changes made to the data:** camera-1 frames are resized, padded and recompressed; boxes are converted to
 that canvas; labels are joined at frame times. Nothing is redistributed.
@@ -25,5 +29,7 @@ not downloaded, the published whole-archive SHA-256 digests could **not** be che
   written permission from the authors (NEIS Lab, Purdue). ShareAlike applies to adapted media.
 - Models trained here are derived from NC data. Treat the weights as non-commercial research artefacts.
 - Ultralytics is AGPL-3.0: a shipped or hosted product needs AGPL compliance or a commercial licence.
-- `python -m cowcam demo --synthetic` contains no research imagery and is the safe fallback for video.
+- Two things contain no research imagery and are the fallback for video: `python -m cowcam demo --synthetic`, and the drawn
+  cut of the before-and-now video (`python -m cowcam.promo drawn`). The drawn cut still acts out answers about MmCows
+  footage, so credit the dataset, and mention that cut too when asking the authors about monetised use.
 - This repository is public, so it holds code, configs and aggregate results only: no frames, labels or weights.

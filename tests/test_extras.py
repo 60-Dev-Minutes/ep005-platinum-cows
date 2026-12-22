@@ -42,3 +42,25 @@ def test_summary_and_video_numbers_come_from_the_result():
 @scored
 def test_a_second_scorer_agrees():
     r = subprocess.run([sys.executable, str(ROOT / "scripts/independent_score.py")], capture_output=True, text=True); assert "MATCHES metrics.json: True True True True" in r.stdout, r.stdout + r.stderr
+
+
+def _key(times, segs):
+    import numpy as np
+    n = len(times); return pd.DataFrame(dict(t=np.repeat(times, 16), cow=np.tile(range(1, 17), n), seg=np.repeat(segs, 16), visible=True, chunk=1))
+
+
+def test_recurrent_windows_never_look_ahead_or_across_a_break():
+    from cowcam.compare import STEPS, _windows
+    t = [15 * i for i in range(12)] + [15 * i + 9000 for i in range(12)] + [15 * i + 9400 for i in range(5)]; s = [1] * 12 + [2] * 17; k = _key(t, s); W = _windows(k); T, C, S = (k[c].to_numpy() for c in ("t", "cow", "seg"))
+    assert (W[:, -1] == range(len(k))).all()
+    for j in range(STEPS):
+        m = W[:, j] >= 0; a = W[m, j]; assert (T[a] == T[m] - 15 * (STEPS - 1 - j)).all() and (C[a] == C[m]).all() and (S[a] == S[m]).all()
+    assert (W[16 * 12:16 * 13, :-1] == -1).all() and (W[16 * 24:16 * 25, :-1] == -1).all() and (W[16 * 11] >= 0).all()
+
+
+def test_transition_model_is_causal():
+    import numpy as np
+    from cowcam.compare import _transition
+    r = np.random.default_rng(0); n = 60; k = _key([15 * i for i in range(n)], [1] * n); k["visible"] = r.random(len(k)) < .7; cols = np.array(["p_" + b for b in ("walk", "stand", "fup", "fdn", "lick", "drink", "lie")]); X = r.dirichlet(np.ones(7), len(k)); X[~k.visible.to_numpy()] = np.nan; y = r.integers(1, 8, len(k))
+    z = dict(cols=cols, Xt=X, yt=y, use=np.ones(len(k), bool), Xv=X.copy()); a = _transition(z, k, k)[1]; z["Xv"] = X.copy(); z["Xv"][16 * 40:] = np.roll(X[16 * 40:], 3, 1); b = _transition(z, k, k)[1]
+    assert np.allclose(a[:16 * 40], b[:16 * 40]) and not np.allclose(a[16 * 40:], b[16 * 40:]) and np.allclose(a.sum(1), 1)

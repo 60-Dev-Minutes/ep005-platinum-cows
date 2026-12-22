@@ -18,11 +18,16 @@ Five temporal folds as released by the authors.
 **Intended use.** Research on whether vision can match wearable sensors in this barn. **Not** for welfare or health
 decisions, disease detection, outdoor or NZ pasture conditions, other farms, or unenrolled animals.
 
+**Results.** On unseen hours of the same day: 0.696 macro F1 on all 16 cows; 0.701 on the ten tagged cows, where the collar
+method scores 0.737. Weakest on walking (0.41), licking (0.60) and drinking (0.63).
+
 **Known limits.**
 - Identity is learned for these 16 cows on one day. A new herd needs new enrolment.
 - About half of all lying time is out of this camera's sight, so lying answers there are inferences.
 - Rare behaviours (licking, drinking) have little training support.
 - Brief walking is hard to see at a 15 s cadence.
+- Lying cows are the hardest to name: 60% of visible cow-times, against 83% or more otherwise.
+- A dirty or out-of-focus lens costs far more than lower resolution. It was not retrained for either.
 - The budget profile is a transparent proxy, not a calibrated camera; night vision, lens, mounting and real compression are untested.
 
 **Licences.** Weights are derived from CC BY-NC-SA data (non-commercial) and use AGPL Ultralytics code. See `SOURCES.md`.

@@ -48,6 +48,17 @@ def closing(m):
     return L
 
 
+def _steady(m):
+    o = m.get("leave_one_cow_out"); s = [q["macro_f1"] for q in m["B_all16"]["folds"].values()]; L = [f"- **Spread:** the five folds run from {min(s):.3f} to {max(s):.3f} on all 16 cows. Pooling every hour gives {m['B_all16']['pooled_macro_f1']:.3f}."]
+    if o: d = [q["delta"] for q in o.values()]; L.append(f"- **Leaving out any one cow** gives a difference between {min(d):+.3f} and {max(d):+.3f}.")
+    return L
+
+
+def _naming(I):
+    if not I.get("by_class"): return []
+    c, w = I["by_class"], I["by_cow"]; a = min(c, key=c.get); r = sorted(v for k, v in c.items() if k != a); k = min(w, key=w.get); return [f"- Naming is hardest while a cow is {NICE[a].lower()}: {c[a]:.0%} of visible cow-times, against {r[0]:.0%} to {r[-1]:.0%} for the other behaviours. The hardest cow is number {k}, at {w[k]:.0%}."]
+
+
 def report(log=print):
     p = REPORTS / "metrics.json"
     if not p.exists(): raise SystemExit("nothing to report; run: python -m cowcam evaluate")
@@ -60,10 +71,10 @@ def report(log=print):
          f"| All 16 cows, five-fold macro F1 | **{B['macro_f1']:.4f}** (95% interval {m['B_ci'][0]:.3f} to {m['B_ci'][1]:.3f}) | not measurable, ten tags |", f"| Same ten cows and instants | **{C['macro_f1']:.4f}** | **{S['macro_f1']:.4f}** |"]
     if "C_sensor_modern_sklearn" in m: q = m["bootstrap_modern"]["delta_ci"]; L.append(f"| Same, sensor method under scikit-learn 1.10 | {C['macro_f1']:.4f} | {m['C_sensor_modern_sklearn']['macro_f1']:.4f} (difference interval {q[0]:+.3f} to {q[1]:+.3f}) |")
     L += [f"| Ten cows including sensor outages | {m['fullgrid_camera']['macro_f1']:.4f} | {m['fullgrid_sensor']['macro_f1']:.4f} |", "", "## Three separate answers", "", f"- **Threshold cleared** (over 0.737): all 16 cows {'yes' if v['threshold_cleared_B'] else 'no'}, paired ten {'yes' if v['threshold_cleared_C'] else 'no'}.", f"- **Paired win:** {'yes' if v['paired_win'] else 'no'}, difference {m['delta']:+.4f}.",
-          f"- **Uncertainty:** {u}. 95% interval {b['delta_ci'][0]:+.3f} to {b['delta_ci'][1]:+.3f} (30-minute blocks; 15 min {m['bootstrap']['15']['delta_ci'][0]:+.3f} to {m['bootstrap']['15']['delta_ci'][1]:+.3f}, 60 min {m['bootstrap']['60']['delta_ci'][0]:+.3f} to {m['bootstrap']['60']['delta_ci'][1]:+.3f}).", "",
+          f"- **Uncertainty:** {u}. 95% interval {b['delta_ci'][0]:+.3f} to {b['delta_ci'][1]:+.3f} (30-minute blocks; 15 min {m['bootstrap']['15']['delta_ci'][0]:+.3f} to {m['bootstrap']['15']['delta_ci'][1]:+.3f}, 60 min {m['bootstrap']['60']['delta_ci'][0]:+.3f} to {m['bootstrap']['60']['delta_ci'][1]:+.3f}).", *_steady(m), "",
           "## Behaviour by behaviour (paired ten cows)", "", "| Behaviour | Camera F1 | Sensor F1 | Cow-times |", "|---|---|---|---|", *[f"| {NICE[c]} | {C['class_f1'][c]:.3f} | {S['class_f1'][c]:.3f} | {C['support'][c]:,} |" for c in CLASSES], "",
           "## How much is seen, how much is inferred", "", f"- The camera answered {B['coverage']:.1%} of cow-times: {m['sources'].get('observed', 0):.1%} from a box in that frame, {m['sources'].get('inferred', 0):.1%} inferred while the cow was not identified, {m['sources'].get('unknown', 0):.1%} left unknown.", f"- Scoring only directly observed answers gives {m['B_observed_only']['macro_f1']:.3f}. On visible cows only (diagnostic) it is {m['B_visible_only_diagnostic']['macro_f1']:.3f}.",
-          f"- It found {I['detection_recall']:.1%} of visible cows and named {I['id_accuracy_given_match']:.1%} of matched ones correctly: {I['correctly_identified']:.1%} correctly identified end to end, with {I['identity_switches']:,} identity switches.", "", "## The farmer's question: minutes per cow", "", f"Evaluation window: about {M.window_min.median()/60:.1f} hours per cow. No extrapolation to 24 hours.", "",
+          f"- It found {I['detection_recall']:.1%} of visible cows and named {I['id_accuracy_given_match']:.1%} of matched ones correctly: {I['correctly_identified']:.1%} correctly identified end to end, with {I['identity_switches']:,} identity switches and {I['unmatched_detections']:,} boxes on no labelled cow.", *_naming(I), "", "## The farmer's question: minutes per cow", "", f"Evaluation window: about {M.window_min.median()/60:.1f} hours per cow. No extrapolation to 24 hours.", "",
           "| Activity | Human, mean min (ten cows) | Camera error | Sensor error | Camera error, all 16 | 15 s sampling error |", "|---|---|---|---|---|---|", *[f"| {a.capitalize()} | {t.human_min[a]:.0f} | {t.camera_abs_err[a]:.1f} | {t.sensor_abs_err[a]:.1f} | {allc.camera_abs_err[a]:.1f} | {allc.sampling_err[a]:.2f} |" for a in ("feeding", "drinking", "lying", "walking")], "",
           f"Longest stretch without a direct sighting: median {one.longest_blind_min.median():.0f} min per cow, worst {one.longest_blind_min.max():.0f} min.", "", "Plots: `reports/plots/`. Numbers: `reports/metrics.json`, `per_class.csv`, `per_cow.csv`, `farmer_minutes.csv`.", ""]
     L[-2:-2] = closing(m)
@@ -71,4 +82,4 @@ def report(log=print):
         from .reproduce import lines
         L += [*lines(), ""]
     ex = REPORTS / "extra.md"; (REPORTS / "VERDICT.md").write_text("\n".join(L) + (("\n" + ex.read_text()) if ex.exists() else "")); log(f"[report] {REPORTS/'VERDICT.md'}")
-    from .summary import write; log(f"[report] {write()}")
+    from . import ledger, summary; log(f"[report] {ledger.write()}"); log(f"[report] {summary.write()}")

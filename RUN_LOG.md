@@ -110,3 +110,13 @@ rule; the first freeze-frame rule was dropped because it selected for mistakes. 
   No cow licked in that window, so licking counts as zero in both averages. A direction, not a result.
 - *Speed:* 50 ms a frame at the median on the M4 Max. The first attempt crashed on a frame with no cows in it; fixed.
 - `scripts/finish.sh` waited on any process that mentioned the training command, including a shell. It now matches the process itself.
+
+**00:12 to 00:35 Comparisons the brief asks for that had not been run.** Validation hours, frozen files untouched, 8 minutes of GPU.
+- *Naming cows:* the trained head names 84.3% of sightings, a gallery of example views 83.6%, both together 83.9%. Head kept.
+- *Generic image features with a light classifier:* 24% of cows named against 83%; behaviour 0.575 against 0.725.
+- *Memory over time:* single frames 0.668, transition model 0.669, a small recurrent network 0.664. The trees first looked far better
+  at 0.701, but their settings had been picked on these same hours. With one setting for all folds they score 0.676 to 0.686.
+- *Frame rate:* one frame every one or two seconds before a decision adds 0.006 to 0.009. One every four seconds adds nothing.
+- *Data pictures* are in `docs/AUDIT.md`, the full list of ideas in `docs/EXPERIMENTS.md`, picture quality in `reports/picture_quality.json`.
+- *Still not done:* retraining on degraded pictures, and the optional multi-day replay.
+- Correction: the low-light setting leaves about a quarter of the brightness, not a third as first written.

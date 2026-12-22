@@ -1,0 +1,368 @@
+{
+ "note": "validation hours, averaged over five folds; settings fitted on training hours only; run after the verdict and unable to change it",
+ "time": {
+  "window_seconds": 120,
+  "evidence_power": [
+   1.5,
+   1.5,
+   2.0,
+   2.0,
+   1.5
+  ],
+  "models": {
+   "single frames": {
+    "macro_f1": 0.6677443408949177,
+    "per_fold": [
+     0.6271689146810873,
+     0.7298053708894574,
+     0.6220220077132242,
+     0.696479591479821,
+     0.663245819710999
+    ],
+    "class_f1": {
+     "walking": 0.25964426470177926,
+     "standing": 0.8240583380621054,
+     "feeding_up": 0.6837977804094338,
+     "feeding_down": 0.8067375078297093,
+     "licking": 0.5220508782862774,
+     "drinking": 0.6343805123571253,
+     "lying": 0.9435411046179938
+    }
+   },
+   "transition model": {
+    "macro_f1": 0.6693955539378246,
+    "per_fold": [
+     0.6224063050817227,
+     0.7219918547454237,
+     0.6452024086581787,
+     0.7033511783539154,
+     0.6540260228498816
+    ],
+    "class_f1": {
+     "walking": 0.24722308893033987,
+     "standing": 0.8214386456693219,
+     "feeding_up": 0.6983979723163518,
+     "feeding_down": 0.8066172327743777,
+     "licking": 0.5461291605222174,
+     "drinking": 0.6128406929961685,
+     "lying": 0.953122084355994
+    }
+   },
+   "GRU": {
+    "macro_f1": 0.6639799719014107,
+    "per_fold": [
+     0.6520406153200276,
+     0.7154733681169959,
+     0.6104970042407654,
+     0.6557615777160695,
+     0.6861272941131952
+    ],
+    "class_f1": {
+     "walking": 0.4011768287614409,
+     "standing": 0.8322650547947525,
+     "feeding_up": 0.672597377960929,
+     "feeding_down": 0.8100854805826965,
+     "licking": 0.38932319107195396,
+     "drinking": 0.6007216577356906,
+     "lying": 0.941690212402411
+    }
+   },
+   "boosted trees (official)": {
+    "macro_f1": 0.701118710682519,
+    "per_fold": [
+     0.6765723547838647,
+     0.7498927435372893,
+     0.6503346869136388,
+     0.7396460210924253,
+     0.6891477470853767
+    ],
+    "class_f1": {
+     "walking": 0.43437053694240146,
+     "standing": 0.8529739596413304,
+     "feeding_up": 0.669642829329731,
+     "feeding_down": 0.8114190072350246,
+     "licking": 0.5428630106008824,
+     "drinking": 0.6402290564922606,
+     "lying": 0.956332574536002
+    }
+   },
+   "trees and GRU averaged": {
+    "macro_f1": 0.6858881938533282,
+    "per_fold": [
+     0.6520993733360757,
+     0.7568817978544173,
+     0.6248592918755386,
+     0.6873309846960084,
+     0.7082695215046005
+    ],
+    "class_f1": {
+     "walking": 0.44308663287753347,
+     "standing": 0.8591188483372555,
+     "feeding_up": 0.6825586417375866,
+     "feeding_down": 0.8227277505616183,
+     "licking": 0.4010241234849759,
+     "drinking": 0.6350725313389374,
+     "lying": 0.9576288286353899
+    }
+   }
+  },
+  "trees_with_one_setting_for_all_folds": {
+   "settings": 30,
+   "lowest": 0.675950791048982,
+   "median": 0.6827835083200401,
+   "highest": 0.6864891100663671
+  },
+  "note": "the official trees had their settings chosen per fold on these same hours, which flatters them here; the single setting is the fair rival"
+ },
+ "features": {
+  "generic": {
+   "identity": 0.2370504487166003,
+   "behaviour_f1": 0.5753311912691486
+  },
+  "fine_tuned": {
+   "identity": 0.8346034011512213,
+   "behaviour_f1": 0.7252429188800258
+  },
+  "per_fold": [
+   {
+    "generic": {
+     "identity": 0.2399583099494909,
+     "identity_strength": 3.0,
+     "behaviour_f1": 0.5638444762409152,
+     "behaviour_f1_strength": 0.001
+    },
+    "fine_tuned": {
+     "identity": 0.8016515673855528,
+     "behaviour_f1": 0.7116341712494361
+    }
+   },
+   {
+    "generic": {
+     "identity": 0.26410121244069584,
+     "identity_strength": 0.03,
+     "behaviour_f1": 0.600028535939152,
+     "behaviour_f1_strength": 0.001
+    },
+    "fine_tuned": {
+     "identity": 0.8484976278334212,
+     "behaviour_f1": 0.7598090124948096
+    }
+   },
+   {
+    "generic": {
+     "identity": 0.2109593995840492,
+     "identity_strength": 0.03,
+     "behaviour_f1": 0.5382748127455121,
+     "behaviour_f1_strength": 0.001
+    },
+    "fine_tuned": {
+     "identity": 0.7933809566868614,
+     "behaviour_f1": 0.6664399271707467
+    }
+   },
+   {
+    "generic": {
+     "identity": 0.23216282710802952,
+     "identity_strength": 0.03,
+     "behaviour_f1": 0.588689317445575,
+     "behaviour_f1_strength": 0.001
+    },
+    "fine_tuned": {
+     "identity": 0.9022590024602997,
+     "behaviour_f1": 0.7442087030299639
+    }
+   },
+   {
+    "generic": {
+     "identity": 0.2380704945007361,
+     "identity_strength": 3.0,
+     "behaviour_f1": 0.5858188139745889,
+     "behaviour_f1_strength": 0.001
+    },
+    "fine_tuned": {
+     "identity": 0.8272278513899715,
+     "behaviour_f1": 0.744122780455173
+    }
+   }
+  ]
+ },
+ "identity": {
+  "head": {
+   "single_picture": 0.8428365072948185,
+   "after_tracking": 0.8378227291346632
+  },
+  "gallery": {
+   "single_picture": 0.8362614756389467,
+   "after_tracking": 0.8215130175314472
+  },
+  "both": {
+   "single_picture": 0.8387813586592958,
+   "after_tracking": 0.8325883794654831
+  },
+  "per_fold": [
+   {
+    "prototypes_per_cow": 32,
+    "temperature": 0.12,
+    "gallery_weight": 0.75,
+    "head": {
+     "single_picture": 0.8271657210602084,
+     "after_tracking": 0.803113361509813
+    },
+    "gallery": {
+     "single_picture": 0.8275044457617071,
+     "after_tracking": 0.7864511548260452
+    },
+    "both": {
+     "single_picture": 0.8275044457617071,
+     "after_tracking": 0.7970270157417846
+    }
+   },
+   {
+    "prototypes_per_cow": 32,
+    "temperature": 0.12,
+    "gallery_weight": 0.25,
+    "head": {
+     "single_picture": 0.849799371000976,
+     "after_tracking": 0.8587552402450822
+    },
+    "gallery": {
+     "single_picture": 0.8438347250840473,
+     "after_tracking": 0.8297735322528711
+    },
+    "both": {
+     "single_picture": 0.849582474785815,
+     "after_tracking": 0.8490900306007408
+    }
+   },
+   {
+    "prototypes_per_cow": 8,
+    "temperature": 0.12,
+    "gallery_weight": 0.5,
+    "head": {
+     "single_picture": 0.8162470308788599,
+     "after_tracking": 0.795067795067795
+    },
+    "gallery": {
+     "single_picture": 0.8157719714964371,
+     "after_tracking": 0.7787097066690847
+    },
+    "both": {
+     "single_picture": 0.8162470308788599,
+     "after_tracking": 0.7838734602972592
+    }
+   },
+   {
+    "prototypes_per_cow": 4,
+    "temperature": 0.12,
+    "gallery_weight": 0.25,
+    "head": {
+     "single_picture": 0.8963379634944323,
+     "after_tracking": 0.8872644203312393
+    },
+    "gallery": {
+     "single_picture": 0.8955343818160946,
+     "after_tracking": 0.885919017288444
+    },
+    "both": {
+     "single_picture": 0.8964527608770521,
+     "after_tracking": 0.8862145668168596
+    }
+   },
+   {
+    "prototypes_per_cow": 8,
+    "temperature": 0.12,
+    "gallery_weight": 0.75,
+    "head": {
+     "single_picture": 0.8246324500396162,
+     "after_tracking": 0.8449128285193858
+    },
+    "gallery": {
+     "single_picture": 0.7986618540364468,
+     "after_tracking": 0.8267116766207911
+    },
+    "both": {
+     "single_picture": 0.8041200809930452,
+     "after_tracking": 0.8467368238707721
+    }
+   }
+  ]
+ },
+ "rate": {
+  "no history between decisions": {
+   "macro_f1": 0.6949608244005205,
+   "per_fold": [
+    0.6716247675069614,
+    0.7477553796873907,
+    0.6425604065751863,
+    0.7288234543012203,
+    0.6840401139318438
+   ],
+   "class_f1": {
+    "walking": 0.4226785253397872,
+    "standing": 0.8503277163532399,
+    "feeding_up": 0.6705714597989901,
+    "feeding_down": 0.8097885564212227,
+    "licking": 0.5248338233708926,
+    "drinking": 0.6318793459024594,
+    "lying": 0.9546463436170523
+   }
+  },
+  "1 frame a second": {
+   "macro_f1": 0.7037982737428138,
+   "per_fold": [
+    0.6819846375311701,
+    0.7653749434184913,
+    0.6558957060235944,
+    0.70924515012861,
+    0.706490931612204
+   ],
+   "class_f1": {
+    "walking": 0.5006349868830254,
+    "standing": 0.8636642971562747,
+    "feeding_up": 0.6696563998803086,
+    "feeding_down": 0.8114029435627484,
+    "licking": 0.4802849861104185,
+    "drinking": 0.6442557315945856,
+    "lying": 0.9566885710123364
+   }
+  },
+  "1 frame every 2 seconds": {
+   "macro_f1": 0.7014164678410982,
+   "per_fold": [
+    0.682754454997342,
+    0.753631199508925,
+    0.6685760029481348,
+    0.7017218109295048,
+    0.7003988708215851
+   ],
+   "class_f1": {
+    "walking": 0.4916353703390355,
+    "standing": 0.8589076431322459,
+    "feeding_up": 0.6716699204671535,
+    "feeding_down": 0.8051723752348273,
+    "licking": 0.48405427976163723,
+    "drinking": 0.6435738619125051,
+    "lying": 0.9549018240402833
+   }
+  },
+  "1 frame every 4 seconds": {
+   "macro_f1": 0.6934513240540011,
+   "per_fold": [
+    0.661422229353135,
+    0.7570881389771611,
+    0.6562346491653825,
+    0.693364007495049,
+    0.6991475952792781
+   ],
+   "class_f1": {
+    "walking": 0.48131115741246483,
+    "standing": 0.8578153454479741,
+    "feeding_up": 0.6745015547444547,
+    "feeding_down": 0.8012538439930268,
+    "licking": 0.4438385184736503,
+    "drinking": 0.6406848297903232,
+    "lying": 0.9547540185161143
+   }
+  }
+ }
+}

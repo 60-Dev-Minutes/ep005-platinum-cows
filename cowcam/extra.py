@@ -6,7 +6,7 @@ import pandas as pd
 from .common import REPORTS, RUNS, folds
 from .stress import STRESS
 
-PLAIN = {"budget1080": "Budget camera, 1080p (the official run)", "s720": "720p", "s480": "480p", "s360": "360p", "jpeg30": "Heavier compression (JPEG 30)", "blur": "Soft focus", "noise": "Sensor noise", "lowlight": "Low light, about a third of the brightness", "obstruct": "Dirty lens, 15% covered"}
+PLAIN = {"budget1080": "Budget camera, 1080p (the official run)", "s720": "720p", "s480": "480p", "s360": "360p", "jpeg30": "Heavier compression (JPEG 30)", "blur": "Soft focus", "noise": "Sensor noise", "lowlight": "Low light, about a quarter of the brightness", "obstruct": "Dirty lens, 15% covered"}
 
 
 def gpu_hours():
@@ -40,10 +40,21 @@ def write():
             T = roster(P); rows.append((p, score_frame(T, "cam")["macro_f1"], float((T.cam > 0).mean())))
     (REPORTS / "stress.json").write_text(json.dumps({p: dict(macro_f1=f, coverage=c) for p, f, c in rows}, indent=1) + "\n")
     if len(rows) > 1:
-        L += ["**Zero-shot stress tests.** Budget-trained models, no retraining, identical test timestamps, all 16 cows:", "", "| Input | Macro F1 | Coverage |", "|---|---|---|", *[f"| {PLAIN[p]} | {f:.3f} | {c:.1%} |" for p, f, c in rows], ""]
+        q = (j("picture_quality.json") or {}).get("profiles"); more = lambda p: f" {q[p]['cow_px']:.0f} | {q[p]['ssim']:.2f} |" if q else ""
+        L += ["**Zero-shot stress tests.** Budget-trained models, no retraining, identical test timestamps, all 16 cows:", "", "| Input | Macro F1 | Coverage |" + (" Cow, pixels | Likeness |" if q else ""), "|---|---|---|" + ("---|---|" if q else ""), *[f"| {PLAIN[p]} | {f:.3f} | {c:.1%} |" + more(p) for p, f, c in rows], ""]
+        if q: L += ["Likeness is structural similarity to the clean 1080p picture inside the pen, 1.00 being identical. It does not predict the score well: the dirty lens keeps most of the picture but hides one busy corner. Retraining on worse pictures was not tried.", ""]
     if (p := j("pilot.json")):
         a, b = p["15 s inputs"], p["plus 1 s history"]
-        L += [f"**Dense pilot.** Fold 4 only, {p['rows']['test']:,} test cow-times between 12:00 and 13:12, {p['walking_bouts_in_test_window']} walking bouts. 15 s inputs: {a['macro_f1']:.3f} (walking {a['f1']['walking']:.3f}); plus 1 s history: {b['macro_f1']:.3f} (walking {b['f1']['walking']:.3f}). " + ("No cow licked in that window, so licking counts as zero in both averages. " if not a["support"]["licking"] else "") + "Too small to claim more than a direction.", ""]
+        L += [f"**Dense pilot.** Fold 4 only, {p['rows']['test']:,} test cow-times between 12:00 and 13:12, {p['walking_bouts_in_test_window']} walking bouts. " + "; ".join(f"{n} {q['macro_f1']:.3f} (walking {q['f1']['walking']:.3f})" for n, q in p.items() if isinstance(q, dict) and "f1" in q) + ". " + ("No cow licked in that window, so licking counts as zero in every average. " if not a["support"]["licking"] else "") + "Too small to claim more than a direction.", ""]
+    if (c := j("comparisons.json")) and all(k in c for k in ("identity", "features", "time")):
+        i, f, t, x = c["identity"], c["features"], c["time"]["models"], c["time"]["trees_with_one_setting_for_all_folds"]; g = lambda n: f"{t[n]['macro_f1']:.3f}"
+        L += ["**Other designs,** validation hours, five folds, settings fitted on training hours. None beat the one used:", "", "| Choice | Used | Tried instead |", "|---|---|---|",
+              f"| Naming a cow in one picture | trained identity head, {i['head']['single_picture']:.1%} right | gallery of example views per cow {i['gallery']['single_picture']:.1%}; both together {i['both']['single_picture']:.1%} |",
+              f"| What the pictures are read by | network trained on these cows: names {f['fine_tuned']['identity']:.0%}, behaviour {f['fine_tuned']['behaviour_f1']:.3f} | generic image features with a light classifier: {f['generic']['identity']:.0%}, {f['generic']['behaviour_f1']:.3f} |",
+              f"| Memory over time | boosted trees, {x['lowest']:.3f} to {x['highest']:.3f} with one setting for all folds | single frames {g('single frames')}; transition model {g('transition model')}; small recurrent network over 120 s {g('GRU')} |", "",
+              f"The trees lead by only 0.01 to 0.02. With settings chosen per fold on these same hours they reach {g('boosted trees (official)')}, which flatters them. Averaging them with the recurrent network gives {g('trees and GRU averaged')}. Only one recurrent design was tried.", ""]
+    if c and (r := c.get("rate")):
+        L += ["**How often to look before deciding,** validation hours, five folds, two seeds, history from the same camera's 1 Hz archive:", "", "| Frames before each decision | Macro F1 | Walking | Licking |", "|---|---|---|---|", *[f"| {n[0].upper() + n[1:]} | {v['macro_f1']:.3f} | {v['class_f1']['walking']:.2f} | {v['class_f1']['licking']:.2f} |" for n, v in r.items()], ""]
     if (v := j("speed.json")):
         L += [f"**Speed.** {v['detect_ms'] + v['name_and_behaviour_ms']:.0f} ms per frame at the median, {v['p95_total_ms']:.0f} ms at the 95th percentile, for about {v['boxes_per_frame']:.0f} boxes, against one frame every 15 seconds. {v['weights_mb']:.0f} MB of weights, {v['gpu_memory_gb']:.1f} GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.", ""]
     t, idle = gpu_hours()

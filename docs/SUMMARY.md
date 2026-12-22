@@ -40,7 +40,7 @@ The published scores come from the MmCows paper under its own test rules, and it
 | Heavier compression (JPEG 30) | 0.681 |
 | Soft focus | 0.568 |
 | Sensor noise | 0.669 |
-| Low light, about a third of the brightness | 0.636 |
+| Low light, about a quarter of the brightness | 0.636 |
 | Dirty lens, 15% covered | 0.501 |
 
   Still above the Silver line of 0.632: 720p; 480p; heavier compression (JPEG 30); sensor noise; low light. Below it: 360p; soft focus; dirty lens. Keeping the lens clean and in focus matters more than resolution.
@@ -48,6 +48,7 @@ The published scores come from the MmCows paper under its own test rules, and it
 - **It mostly recognises the cow, not her hardware.** Cows without research sensors are named correctly 82% of the time, cows with them 84%. With the ear tags painted out, accuracy is 83%, against 83% untouched. One caution: when it is wrong, it picks a cow with the same equipment 64% of the time, where chance would give 49%.
 - **Its confidence is roughly honest.** For cows it has identified it claims 88% and is right 86% of the time.
 - **Simple tricks do not get there.** Guessing from where a cow stands scores 0.266. Single frames with no memory score 0.679.
+- **Other designs did no better** on development hours: matching cows to example photos, generic image features, a transition model and a small recurrent network. All are in [`docs/EXPERIMENTS.md`](EXPERIMENTS.md).
 - **It is fast enough.** About 50 ms per frame on an M4 Max laptop, with a frame due every 15 seconds.
 
 ## Where it falls short
@@ -64,8 +65,8 @@ The published scores come from the MmCows paper under its own test rules, and it
 
 ## What it used
 
-- 10 hours of GPU time on one Mac, out of a budget of 24. No cloud and no paid services.
+- 11 hours of GPU time on one Mac, out of a budget of 24. No cloud and no paid services.
 - 29 GB downloaded, out of a budget of 60.
 - Human time: about 20 minutes, as reported by the project owner on 22 December 2026.
 
-Full numbers: [`reports/VERDICT.md`](../reports/VERDICT.md). Rules: [`PROTOCOL.md`](../PROTOCOL.md). Log: [`RUN_LOG.md`](../RUN_LOG.md).
+Full numbers: [`reports/VERDICT.md`](../reports/VERDICT.md). Everything tried: [`docs/EXPERIMENTS.md`](EXPERIMENTS.md). What the data looks like: [`docs/AUDIT.md`](AUDIT.md). Rules: [`PROTOCOL.md`](../PROTOCOL.md). Log: [`RUN_LOG.md`](../RUN_LOG.md).
