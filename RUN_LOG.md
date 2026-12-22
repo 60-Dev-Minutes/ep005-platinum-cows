@@ -69,3 +69,9 @@ average), chosen per fold on validation like everything else. Lighter class weig
 now powers 0.15 / 0.3 / 0.5, a 31-leaf variant and a no-history variant. Differences of about 0.01 are noise at this sample size.
 **Bug avoided.** PyTorch and LightGBM crash when loaded in one process on macOS (duplicate OpenMP). Vision and
 temporal stages always run in separate processes.
+
+**14:42 Paused at Martin's request** (he needs to move; battery at 6% and falling on an underpowered charger).
+Folds 1-2 complete; fold 3 cross-fit pair [4,5] was about 80% through its crop network. Processes suspended (SIGSTOP), not killed.
+`scripts/finish.sh` is waiting to run test, freeze, blind predict, evaluate, report and extras once training ends.
+No test segment has been scored. Logged accelerator time so far: about 2.4 h under the GPU lock, plus about 3 h for
+folds 2-3 in progress (the ledger records a fold when it completes).
