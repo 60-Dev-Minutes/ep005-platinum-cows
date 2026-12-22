@@ -54,3 +54,24 @@ never) is within a validation-selected finite timeout. Such answers are marked `
 ## Medal rules
 Implemented and tested in `cowcam/score.py::verdict`: strict inequalities on unrounded scores, and any failed
 precondition blocks the award.
+
+## The recipe, fixed before any test segment was touched (hashes in `configs/frozen.json`)
+- **Input.** Budget profile `budget1080` (`cowcam/degrade.py`). Native pixels never reach the budget models.
+- **Per fold, on the three training segments only.** YOLO11s detector (960 px, 12 epochs, every second frame, no early stopping);
+  ConvNeXt-T crop network with identity and behaviour heads (224 px, 80k samples, EMA weights, fixed length).
+- **Cross-fitting.** For each training segment, a detector and network trained on the other two training segments produce
+  its outputs. The temporal model therefore learns from realistic misses and errors (detector recall was 99% in-sample
+  against 90-92% out of sample).
+- **Selection, automated and identical in every fold, using the validation segment only:**
+  1. Identity filter: 32 settings, ranked by identity F1 against validation human boxes.
+  2. Behaviour model: frame-only, or causal LightGBM {class-weight power 0.15, 0.3, 0.5; 31 leaves; no history}, with
+     per-class biases fit on out-of-fold training predictions.
+  3. Network outputs: the fold's network alone, or the average with its three cross-fit pair networks.
+  4. Extrapolation timeout: {0, 1, 5, 15, 30, 60, 90, 150} min.
+  Rank by validation macro F1 (to 4 decimals), then coverage, then shorter timeout, then single network.
+- **Seeds.** Networks 0; LightGBM 0, 1, 2; detector 0 (non-deterministic MPS kernels, so reruns can differ slightly).
+- **Design history.** Choices were explored on fold 1 only (see `RUN_LOG.md`). Rejected: place prior (it lowered identity).
+  Added: herd context features, nearest-neighbour distance, the four-network average option.
+
+## Amendments after freezing
+None so far. Any later change is listed here with its reason and labelled exploratory.
