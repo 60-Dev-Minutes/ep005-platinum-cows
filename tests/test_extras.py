@@ -1,0 +1,44 @@
+"""Post-verdict pieces: past-only bursts, one-to-one tracks, honest GPU hours, and public numbers equal to the saved results."""
+import json, subprocess, sys
+import pandas as pd
+import pytest
+from cowcam import burst, digest, extra, selftrain
+from cowcam.common import REPORTS, ROOT, SYNTHETIC
+
+scored = pytest.mark.skipif(SYNTHETIC or not (REPORTS / "metrics.json").exists(), reason="needs a scored run")
+
+
+def test_burst_reads_only_the_past():
+    assert min(burst.LAGS) == 0
+    for t in (1000, 5000): assert max(burst.wanted(instants=[t])) == t
+
+
+def test_tracks_are_one_to_one_and_stop_at_gaps():
+    d = pd.DataFrame([(0, 0, 0, 10, 10), (0, 20, 0, 30, 10), (60, 1, 0, 11, 10), (60, 21, 0, 31, 10), (400, 1, 0, 11, 10)], columns=["t", "x1", "y1", "x2", "y2"]); a = selftrain.tracks(d, 90, .6)
+    assert a[0] == a[2] and a[1] == a[3] and a[0] != a[1] and a[4] not in a[:4]
+
+
+def test_a_pause_is_not_counted_as_gpu_time(tmp_path, monkeypatch):
+    (tmp_path / "gpu_ledger.jsonl").write_text(json.dumps(dict(job="x", start=0, seconds=4 * 3600)) + "\n")
+    for n, s in dict(a=900, b=900, c=900, d=11700).items(): (tmp_path / "net" / n).mkdir(parents=True); (tmp_path / "net" / n / "meta.json").write_text(json.dumps(dict(seconds=s)))
+    monkeypatch.setattr(extra, "RUNS", tmp_path); assert extra.gpu_hours() == (4.0, 3.0)
+
+
+def test_inputs_match_the_committed_fingerprints():
+    want = json.loads(digest.F.read_text())["sets"]; have = digest.digest()
+    if not have: pytest.skip("no data here")
+    assert all(have[k] == want[k] for k in have)
+
+
+@scored
+def test_summary_and_video_numbers_come_from_the_result():
+    m = json.loads((REPORTS / "metrics.json").read_text()); s = (ROOT / "docs/SUMMARY.md").read_text(); assert f"Level reached: {m['verdict']['tier']}." in s
+    for k in ("B_all16", "C_camera", "C_sensor"): assert f"{m[k]['macro_f1']:.3f}" in s
+    f = REPORTS / "local/promo/promo.json"
+    if f.exists():
+        d = json.loads(f.read_text()); assert d["scores"]["now"] == m["B_all16"]["macro_f1"] and d["tier"] == m["verdict"]["tier"] and abs(d["agree"] - d["day"]) < .01 and abs(d["still_right"] / d["still_seen"] - .857) < .06
+
+
+@scored
+def test_a_second_scorer_agrees():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts/independent_score.py")], capture_output=True, text=True); assert "MATCHES metrics.json: True True True True" in r.stdout, r.stdout + r.stderr

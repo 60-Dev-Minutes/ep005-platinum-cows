@@ -32,6 +32,22 @@ def plots(m):
     ax[0].set_ylabel("Estimated minutes", color=MUTE); ax[0].legend(frameon=False, loc="upper left", fontsize=9.5); f.tight_layout(); f.savefig(d / "farmer_minutes.png"); plt.close(f)
 
 
+def closing(m):
+    """Largest error source, one next experiment and what the evidence can replace. Numbers from saved results; no test-informed tuning."""
+    B, C, S = m["B_all16"]["class_f1"], m["C_camera"]["class_f1"], m["C_sensor"]["class_f1"]; a = sorted(CLASSES, key=lambda c: B[c]); g = sorted(CLASSES, key=lambda c: C[c] - S[c]); w = g[-1]; low = lambda c: NICE[c].lower().replace(",", "")
+    L = ["## Where the score is lost", "", f"- **All 16 cows.** {NICE[a[0]]} costs the most, {(1-B[a[0]])/7:.3f} of the average, then {low(a[1])} ({(1-B[a[1]])/7:.3f}) and {low(a[2])} ({(1-B[a[2]])/7:.3f}).",
+         f"- **Against the collar sensor, same ten cows.** {NICE[g[0]]} is the biggest deficit, {(S[g[0]]-C[g[0]])/7:.3f} of the average." + (f" The camera wins back {(C[w]-S[w])/7:.3f} on {low(w)}." if C[w] > S[w] else ""), ""]
+    f = REPORTS / "v2_development.json"
+    if f.exists():
+        d = json.loads(f.read_text()); q, t = d.get("motion"), d.get("training_footage"); L += ["## Next experiment", "", "Train on other days from the same camera. The dataset holds 14 more days of camera 1 that nobody labelled."]
+        if t: L.append(f"On validation hours, networks trained on three segments instead of two name {t['three segments']['identity']:.0%} of cows correctly instead of {t['two segments']['identity']:.0%}, so more footage is the clearest lead.")
+        if (h := d.get("self_labels")): L.append(f"The model would have to label those days itself. On validation hours its surest labels are right {h['single_frame']['right']:.0%} of the time and cover {h['single_frame']['cows_covered']:.0%} of cows, so a gain is plausible but not certain.")
+        if q: L.append(f"Adding a few seconds of motion before each decision was also tried on validation hours: {q['v1']:.3f} to {q['with_motion']:.3f}. Useful, mostly for walking, but not enough for Gold on its own. It has not been run on the test hours.")
+        L.append("")
+    if not m["verdict"]["paired_win"]: L += ["## What this lets us replace today", "", f"No collar yet. On the same ten cows the collar method scores {m['C_sensor']['macro_f1']:.3f} and the camera {m['C_camera']['macro_f1']:.3f}. What the camera adds is an answer for the six cows that wear no tag" + (f", and far better detection of {low(w)} ({C[w]:.2f} against {S[w]:.2f})." if C[w] > S[w] else "."), ""]
+    return L
+
+
 def report(log=print):
     p = REPORTS / "metrics.json"
     if not p.exists(): raise SystemExit("nothing to report; run: python -m cowcam evaluate")
@@ -50,4 +66,9 @@ def report(log=print):
           f"- It found {I['detection_recall']:.1%} of visible cows and named {I['id_accuracy_given_match']:.1%} of matched ones correctly: {I['correctly_identified']:.1%} correctly identified end to end, with {I['identity_switches']:,} identity switches.", "", "## The farmer's question: minutes per cow", "", f"Evaluation window: about {M.window_min.median()/60:.1f} hours per cow. No extrapolation to 24 hours.", "",
           "| Activity | Human, mean min (ten cows) | Camera error | Sensor error | Camera error, all 16 | 15 s sampling error |", "|---|---|---|---|---|---|", *[f"| {a.capitalize()} | {t.human_min[a]:.0f} | {t.camera_abs_err[a]:.1f} | {t.sensor_abs_err[a]:.1f} | {allc.camera_abs_err[a]:.1f} | {allc.sampling_err[a]:.2f} |" for a in ("feeding", "drinking", "lying", "walking")], "",
           f"Longest stretch without a direct sighting: median {one.longest_blind_min.median():.0f} min per cow, worst {one.longest_blind_min.max():.0f} min.", "", "Plots: `reports/plots/`. Numbers: `reports/metrics.json`, `per_class.csv`, `per_cow.csv`, `farmer_minutes.csv`.", ""]
+    L[-2:-2] = closing(m)
+    if (REPORTS / "reproduction.json").exists():
+        from .reproduce import lines
+        L += [*lines(), ""]
     ex = REPORTS / "extra.md"; (REPORTS / "VERDICT.md").write_text("\n".join(L) + (("\n" + ex.read_text()) if ex.exists() else "")); log(f"[report] {REPORTS/'VERDICT.md'}")
+    from .summary import write; log(f"[report] {write()}")

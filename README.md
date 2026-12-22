@@ -6,7 +6,7 @@ scored against human labels.
 The dataset is [MmCows](https://huggingface.co/datasets/neis-lab/mmcows) (CC BY-NC-SA 4.0): one barn in Indiana,
 25 July 2023, 16 cows. NZ$50 is a price hypothesis for the camera only. No real budget camera was tested.
 
-Results: [`reports/VERDICT.md`](reports/VERDICT.md). Rules: [`PROTOCOL.md`](PROTOCOL.md). Log: [`RUN_LOG.md`](RUN_LOG.md).
+**Level reached: Silver.** One page: [`docs/SUMMARY.md`](docs/SUMMARY.md). Full results: [`reports/VERDICT.md`](reports/VERDICT.md). Rules: [`PROTOCOL.md`](PROTOCOL.md). Log: [`RUN_LOG.md`](RUN_LOG.md).
 Licences: [`SOURCES.md`](SOURCES.md). Episode material: [`docs/EPISODE.md`](docs/EPISODE.md).
 
 ## Quick start (macOS, Apple Silicon; CPU works but is slow)
@@ -25,12 +25,19 @@ python3 -m venv .bootstrap && .bootstrap/bin/pip install uv
 | Command | Does |
 |---|---|
 | `doctor` | records OS, chip, RAM, disk, torch, MPS/CUDA; checks that the sandbox hides labels |
-| `fetch` | pinned, resumable range download with per-file CRC32 and SHA-256 manifest; builds budget frames |
+| `fetch` | pinned, resumable range download, checked per file by CRC32, then against the fingerprints in `configs/data_digest.json`; builds budget frames |
 | `audit` | clocks, cadence, segments, duplicates, boxes, sensor alignment, visibility ceilings |
 | `test` | scorer fixtures, time and split rules, causality, medal refusal (`pytest`) |
 | `train` | detector and crop network per fold plus cross-fitted pairs; automated validation selection |
 | `freeze` | hashes code, recipe and selections in `configs/frozen.json`; prediction refuses to run without it |
 | `predict` | test inference in a macOS sandbox that cannot read labels, sensors, native frames or other cameras |
-| `evaluate` / `report` | opens the truth, writes `reports/` (no GPU needed) |
+| `evaluate` / `report` | opens the truth, writes `reports/` and `docs/SUMMARY.md` (no GPU needed) |
+
+Two more, outside the main command: `python scripts/independent_score.py` recomputes the headline scores without any
+`cowcam` code, and `python -m cowcam.promo` renders the before-and-now video (a local cut with research footage and a
+shareable cut with drawn cows).
+
+Retraining on another machine gives similar models, not identical ones: GPU training here is not deterministic. The hashes in
+`configs/frozen.json` therefore identify the code, recipe and selections of this run. They cannot confirm retrained weights.
 
 Large data, frames, labels, weights and the replay export stay under `data/`, `runs/` and `reports/local/`, all git-ignored.

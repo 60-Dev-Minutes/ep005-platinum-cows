@@ -1,0 +1,364 @@
+{
+ "frozen_at": "2026-12-22 20:58:13 NZDT",
+ "camera": 1,
+ "profile": "budget1080",
+ "recipe": {
+  "detector": {
+   "imgsz": 960,
+   "epochs": 12,
+   "batch": 16,
+   "stride": 2,
+   "lr0": 0.002,
+   "weights": "yolo11s.pt",
+   "conf": 0.05,
+   "iou": 0.75
+  },
+  "crop_net": {
+   "backbone": "convnext_tiny.in12k_ft_in1k",
+   "res": 224,
+   "epochs": 5,
+   "per_epoch": 16000,
+   "batch": 64,
+   "lr": 0.00015,
+   "wd": 0.05,
+   "ctx": 1.2,
+   "jit": 0.1,
+   "dim": [
+    0.0,
+    0.7
+   ],
+   "dim_eval": 0.35,
+   "smooth": 0.05,
+   "seed": 0,
+   "pretrained": true
+  },
+  "association_grid": [
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.5,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.2,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.25,
+    "eps": 0.03,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.01,
+    "beta": 0.0
+   },
+   {
+    "alpha": 0.8,
+    "lam": 1.0,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   }
+  ],
+  "behaviour_candidates": {
+   "lgbm_p15": {
+    "power": 0.15
+   },
+   "lgbm_p3": {
+    "power": 0.3
+   },
+   "lgbm_p5": {
+    "power": 0.5
+   },
+   "lgbm_p3_l31": {
+    "power": 0.3,
+    "params": {
+     "num_leaves": 31,
+     "min_data_in_leaf": 30
+    }
+   },
+   "lgbm_p3_nolag": {
+    "power": 0.3,
+    "drop": [
+     "p_walk_",
+     "p_stand_",
+     "p_fup_",
+     "p_fdn_",
+     "p_lick_",
+     "p_drink_",
+     "p_lie_",
+     "vis_",
+     "step_",
+     "e5_",
+     "e9_"
+    ]
+   }
+  },
+  "timeouts": [
+   0,
+   60,
+   300,
+   900,
+   1800,
+   3600,
+   5400,
+   9000
+  ],
+  "selection": "max validation macro F1, then coverage, then shorter timeout"
+ },
+ "files": {
+  "cowcam/common.py": "6c760f7c3b7c1ef0e6c04f504909e8ab73f3e003dd8a12e1b7a0f49309f06af6",
+  "cowcam/degrade.py": "b3f3be56f57470b000d225bd92b1616409dedb7bf396a4376dff205489b42d76",
+  "cowcam/score.py": "6afbe10539385cad7146215a2e84244bd05624bd69e9d881e319824a0b87b331",
+  "cowcam/crops.py": "09034c6ffbcb58c7585bfa63fb71289d7aee40f5e55d3589d3209d7075f504e3",
+  "cowcam/cropnet.py": "7c04ff5996c9661106c52be453be5cb759847b0f3957599481b303d5a72c2017",
+  "cowcam/detect.py": "e07eca1fd35db559af0e351952318e25ae737d6111cdd07cc0daaf228042bee1",
+  "cowcam/associate.py": "3e52ab507743f374ada3cc80a4a560fc37ae93600e8fd6a5f3c553baebc9a3b2",
+  "cowcam/temporal.py": "95463b7699dc9bd69d4bab6b66f2fe741a0b5c6b0daad885e9872cd94882d47a",
+  "cowcam/behave.py": "43ce971baea582aa7d851ae21c6cd06e09adeb7b173c77cb4867ff4bb6e1af8d",
+  "cowcam/final.py": "68772dbe0af110216d9ce0087d6733ce00afebc6ec04f3bccddf3d2da48212b6",
+  "cowcam/stages.py": "1e62d76bfe074f2f5c3c435b2129977b3936c73acb089da1376dce6132692dc5",
+  "cowcam/truth.py": "b119c392c4cbec2dd7caecaf17c0e5db1d7adca81a013af11f42241e7c6792e1",
+  "cowcam/wearable.py": "b8bf8bbab98b3a087ecdf06b909179caab7e681e4f183b7d0f810090e9b983b1",
+  "cowcam/sandbox.py": "832fe5f10f9dc59e77b1b4b6f10beac770adb5a47b5bd0b181e9810956dd822b",
+  "configs/official_split_s2.json": "bb93f40be1c0e5202c4326ffd791936cd67cc43893c963f374be2457530ae8dd"
+ },
+ "selections": {
+  "1": "f971576098146256b7ef5b0c9d6ca8ad40cca93fade2cb1f79bea7203fbb4bcd",
+  "2": "c629705ed6467fe6533e542f30b4c34a3effdd0b665e10568946a2823331952b",
+  "3": "2ac086c2d66725dbea2d8dcb71b2eeb929858e8d3b71fab18c8c9d19a66b1901",
+  "4": "ba10e724bc024074e42200162ec5768d7f5f010414b0caee7af7c24624815cec",
+  "5": "50eb63a713bd69e2d55d0893b88be4b9ae71afe5e712fc4d1511aa3837f74ae9"
+ },
+ "hash": "aa9fe20c844e8deacd94b406da7c09395ceae2b9e894dae44450901872c86632"
+}

@@ -61,8 +61,10 @@ def status():
         t = "".join(map(str, sorted(r["train"]))); S += [(f"fold {f}: detector {t}", (RUNS / f"det/{t}/best.pt").exists()), (f"fold {f}: crop network {t}", (RUNS / f"net/{t}/model.pt").exists()), (f"fold {f}: selection", (RUNS / f"final/fold_{f}/model.joblib").exists()), (f"fold {f}: blind test predictions", (RUNS / f"oof/budget1080/fold_{f}.parquet").exists())]
     S += [("frozen recipe", (ROOT / "configs/frozen.json").exists()), ("metrics", (REPORTS / "metrics.json").exists()), ("replay export", (REPORTS / "local/demo/data.json").exists())]
     for n, d in S: print(("done " if d else "TODO ") + n)
-    print("\nresume with: python -m cowcam resume"); g = RUNS / "gpu_ledger.jsonl"
-    if g.exists(): print(f"accelerator hours so far: {sum(json.loads(l)['seconds'] for l in g.open())/3600:.2f}")
+    print("\nresume with: python -m cowcam resume")
+    from .extra import gpu_hours
+    t, idle = gpu_hours()
+    if t: print(f"accelerator hours used: {t - idle:.2f}" + (f" (ledger {t:.2f}, less {idle:.2f} paused)" if idle > .1 else ""))
 
 
 def synthetic_home():
@@ -86,6 +88,8 @@ def main():
         from .fetch import fetch as F
         from .degrade import build
         F(getattr(a, "set", None), budget_gb=getattr(a, "budget_gb", 60)); build("budget1080")
+        from .digest import check
+        if not check(): raise SystemExit("the download differs from the data these results were built on")
     def aud():
         from .audit import audit
         if not audit(): raise SystemExit("audit failed")

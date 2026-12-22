@@ -14,7 +14,7 @@ def write():
     e = lambda k: f"cow {ex[k]['cow']} at {ex[k]['local']} (human: {N[ex[k]['human']]}, camera: {N[ex[k]['camera']]}" + (f", collar: {N[ex[k]['collar']]}" if ex[k].get("collar") is not None else "") + ")" if ex else "(run `python -m cowcam.reel`)"
     L = [f"# Episode outline: can a NZ$50 camera replace a smart cow collar?", "", "*Simulation on research footage. Numbers from `reports/metrics.json`; examples picked after scoring by fixed rules (`cowcam/reel.py`).*", "",
          "## Cold open (0:00-0:10)", f"Paused frame, {e('opening')}. The collar and the camera disagree. Ask the viewer to guess, then reveal the human label.", "",
-         "## The question (0:10-0:20)", "One fixed camera, sixteen cows, no collars. Can it tell which cow did what, and for how long, as well as a research-grade neck sensor?", "",
+         "## The question (0:10-0:20)", "One fixed camera, sixteen cows, and no help from the collars ten of them wear. Can it tell which cow did what, and for how long, as well as a research-grade neck sensor?", "",
          "## The rules (0:20-0:40)",
          "- One camera, chosen before any modelling. Its picture is degraded to a 1080p budget profile before anything sees it.",
          "- Five time-based folds from the dataset authors. Every cow counts at every frame, even when she is out of view.",

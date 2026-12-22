@@ -3,12 +3,12 @@
 Machine time and human time are tracked separately. Agent wall-clock times are local (NZDT).
 Accelerator time is logged automatically in `runs/gpu_ledger.jsonl` (`python -m cowcam status` sums it).
 
-## Human time (Martin fills this in; nothing here is estimated by the agent)
+## Human time (from the project owner; nothing here is estimated by the agent)
 
 | Date | Activity (planning, prompting, intervening, testing) | Minutes |
 |---|---|---|
-| 2026-12-22 | | |
-| **Total (cap 60)** | | |
+| 2026-12-22 | All involvement up to about 22:00, as reported by the project owner in chat | about 20 |
+| **Total (cap 60)** | reported so far | about 20 |
 
 Cost of the run: not recorded by the agent. Fill in if known. Compute used local hardware only; no paid services.
 
@@ -70,8 +70,35 @@ now powers 0.15 / 0.3 / 0.5, a 31-leaf variant and a no-history variant. Differe
 **Bug avoided.** PyTorch and LightGBM crash when loaded in one process on macOS (duplicate OpenMP). Vision and
 temporal stages always run in separate processes.
 
-**14:42 Paused at Martin's request** (he needs to move; battery at 6% and falling on an underpowered charger).
+**14:42 Paused at the project owner's request** (they needed to move; battery at 6% and falling on an underpowered charger).
 Folds 1-2 complete; fold 3 cross-fit pair [4,5] was about 80% through its crop network. Processes suspended (SIGSTOP), not killed.
 `scripts/finish.sh` is waiting to run test, freeze, blind predict, evaluate, report and extras once training ends.
 No test segment has been scored. Logged accelerator time so far: about 2.4 h under the GPU lock, plus about 3 h for
 folds 2-3 in progress (the ledger records a fold when it completes).
+
+**17:45 Resumed** after about 3 hours. The suspended network's clock kept running, so the GPU ledger overstates by 3.05 h.
+`status` and the reports now subtract it.
+
+**20:32 Training finished. 20:36 to 20:56 selection** on validation segments, automated and identical in every fold.
+**20:58 Frozen. 21:00 first test prediction. 21:09 scored: Silver.** All 16 cows 0.6957 (95% interval 0.674 to 0.713). Same ten cows:
+camera 0.7007, collar 0.7367, difference -0.0360 (-0.055 to -0.017). Coverage 100%, of which a third inferred.
+
+**21:30 to 22:50 Audit of the whole run**, at the project owner's request. Nothing in it changed the frozen result.
+- Scores recomputed from the raw labels without this codebase: identical in every figure. Selection, freeze and test happened in that order.
+- Missing from the report and now added: trivial baselines, calibration, per-fold reproduction, speed, largest error source, next
+  experiment, and what the evidence can replace.
+- `configs/frozen.json` had never been committed. It is now, with fingerprints of the inputs in `configs/data_digest.json`.
+- Two early descriptions of the errors were wrong. Hidden lying cows do not cap the score (lying is 0.947). Walking, licking and
+  drinking cost the most; against the collar it is licking.
+
+**Second attempt, development only.** Validation hours; nothing below was run on a test segment.
+- *Idea:* a few seconds of history before each decision, from the dataset's full-day 1 Hz archive of the same camera (12.8 GB).
+  Motion separates walking from standing with AUC 0.91, against 0.83 for a single frame.
+- *Result:* 0.695 to 0.704 over five folds and two seeds. Walking rises 0.42 to 0.50, licking falls 0.52 to 0.48, fold 4 gets worse.
+  Real but small. Averaging identity over the same seconds added nothing.
+- *Idea:* train on other days. Three were fetched at one frame a minute (3.0 GB; 28.8 GB in total). The network's own labels are right
+  92% of the time on the 63% of cows it is surest about; pooling along tracks made them worse (88%). Not trained. This is the
+  recommended next experiment, to be frozen separately.
+
+**Video.** `cowcam/promo.py` renders a 56-second before-and-now film in two cuts. The half hour and the freeze-frame are picked by
+rule; the first freeze-frame rule was dropped because it selected for mistakes. The footage cut stays local (CC BY-NC-SA).

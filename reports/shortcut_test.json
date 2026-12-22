@@ -1,0 +1,56 @@
+{
+ "n": 7976,
+ "note": "validation segments, human boxes, each cow weighted equally; diagnostic only",
+ "natural_control": {
+  "sensor_cows": 0.8402537815126051,
+  "bare_cows": 0.8176666666666668,
+  "sensor_cows_not_lying": 0.9380934233201806,
+  "bare_cows_not_lying": 0.9028790061609397,
+  "per_cow": {
+   "1": 0.8445378151260504,
+   "2": 0.884,
+   "3": 0.798,
+   "4": 0.862,
+   "5": 0.896,
+   "6": 0.784,
+   "7": 0.854,
+   "8": 0.8,
+   "9": 0.792,
+   "10": 0.888,
+   "11": 0.694,
+   "12": 0.942,
+   "13": 0.978,
+   "14": 0.766,
+   "15": 0.748,
+   "16": 0.778
+  }
+ },
+ "confusions": {
+  "wrong": 1342,
+  "within_same_group": 0.6363636363636364,
+  "expected_if_hardware_is_irrelevant": 0.49130650769995027
+ },
+ "visibility_probe": {
+  "auc_unseen_cows": 0.600634600280112,
+  "sd_over_pairs": 0.11467721075688847,
+  "auc_when_groups_are_arbitrary": 0.49166970868347337,
+  "sd_arbitrary": 0.09979492719849498
+ },
+ "cue_removal": {
+  "as seen": 0.8317836134453782,
+  "ear tags painted out": 0.8317836134453782,
+  "no colour": 0.8096586134453782,
+  "fine detail blurred": 0.5532321428571428
+ },
+ "crops_with_ear_tag_pixels": 0.08989468405215648,
+ "cue_removal_on_crops_with_tag_pixels": {
+  "as seen": 0.8793982300485705,
+  "ear tags painted out": 0.8794793988797394
+ },
+ "local_occlusion": {
+  "patch": "1/16 of the cow's box",
+  "average_place": 0.8189655330882353,
+  "most_damaging_place": 0.6702815126050421,
+  "of_correct_cows_still_correct_at_worst": 0.8055471811878203
+ }
+}

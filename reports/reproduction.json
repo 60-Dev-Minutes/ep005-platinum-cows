@@ -1,0 +1,259 @@
+{
+ "RGBs": {
+  "how": "authors' scorer on the authors' published predictions",
+  "average": 0.554,
+  "class_f1": {
+   "walking": 0.143,
+   "standing": 0.814,
+   "feeding_up": 0.634,
+   "feeding_down": 0.715,
+   "licking": 0.484,
+   "drinking": 0.409,
+   "lying": 0.681
+  },
+  "table3_average": 0.554,
+  "difference": 0.0,
+  "largest_class_difference": 0.0,
+  "folds": {
+   "1": {
+    "macro_f1": 0.5753,
+    "f1": {
+     "walking": 0.107,
+     "standing": 0.81,
+     "feeding_up": 0.69,
+     "feeding_down": 0.758,
+     "licking": 0.45,
+     "drinking": 0.51,
+     "lying": 0.702
+    }
+   },
+   "2": {
+    "macro_f1": 0.4893,
+    "f1": {
+     "walking": 0.203,
+     "standing": 0.722,
+     "feeding_up": 0.547,
+     "feeding_down": 0.632,
+     "licking": 0.141,
+     "drinking": 0.526,
+     "lying": 0.654
+    }
+   },
+   "3": {
+    "macro_f1": 0.5296,
+    "f1": {
+     "walking": 0.119,
+     "standing": 0.858,
+     "feeding_up": 0.635,
+     "feeding_down": 0.691,
+     "licking": 0.532,
+     "drinking": 0.204,
+     "lying": 0.668
+    }
+   },
+   "4": {
+    "macro_f1": 0.6143,
+    "f1": {
+     "walking": 0.121,
+     "standing": 0.848,
+     "feeding_up": 0.716,
+     "feeding_down": 0.777,
+     "licking": 0.721,
+     "drinking": 0.384,
+     "lying": 0.733
+    }
+   },
+   "5": {
+    "macro_f1": 0.5624,
+    "f1": {
+     "walking": 0.163,
+     "standing": 0.83,
+     "feeding_up": 0.583,
+     "feeding_down": 0.715,
+     "licking": 0.577,
+     "drinking": 0.421,
+     "lying": 0.648
+    }
+   }
+  }
+ },
+ "UWB+HD": {
+  "how": "authors' code and saved forests",
+  "average": 0.737,
+  "class_f1": {
+   "walking": 0.074,
+   "standing": 0.917,
+   "feeding_up": 0.766,
+   "feeding_down": 0.853,
+   "licking": 0.863,
+   "drinking": 0.699,
+   "lying": 0.986
+  },
+  "table3_average": 0.737,
+  "difference": 0.0,
+  "largest_class_difference": 0.0,
+  "folds": {
+   "1": {
+    "macro_f1": 0.7413,
+    "f1": {
+     "walking": 0.0645,
+     "standing": 0.9007,
+     "feeding_up": 0.734,
+     "feeding_down": 0.818,
+     "licking": 0.9318,
+     "drinking": 0.7552,
+     "lying": 0.9848
+    }
+   },
+   "2": {
+    "macro_f1": 0.7193,
+    "f1": {
+     "walking": 0.0255,
+     "standing": 0.8918,
+     "feeding_up": 0.7808,
+     "feeding_down": 0.8499,
+     "licking": 0.7879,
+     "drinking": 0.7188,
+     "lying": 0.9803
+    }
+   },
+   "3": {
+    "macro_f1": 0.7672,
+    "f1": {
+     "walking": 0.1341,
+     "standing": 0.9481,
+     "feeding_up": 0.8167,
+     "feeding_down": 0.8331,
+     "licking": 0.9176,
+     "drinking": 0.7322,
+     "lying": 0.9886
+    }
+   },
+   "4": {
+    "macro_f1": 0.7248,
+    "f1": {
+     "walking": 0.062,
+     "standing": 0.9055,
+     "feeding_up": 0.7585,
+     "feeding_down": 0.8727,
+     "licking": 0.8712,
+     "drinking": 0.6165,
+     "lying": 0.9869
+    }
+   },
+   "5": {
+    "macro_f1": 0.731,
+    "f1": {
+     "walking": 0.0843,
+     "standing": 0.937,
+     "feeding_up": 0.7407,
+     "feeding_down": 0.8889,
+     "licking": 0.8077,
+     "drinking": 0.6715,
+     "lying": 0.9871
+    }
+   }
+  }
+ },
+ "UWB+HD retrained, scikit-learn 1.3.2": {
+  "how": "authors' code, forests retrained here with their library version",
+  "average": 0.737,
+  "class_f1": {
+   "walking": 0.074,
+   "standing": 0.917,
+   "feeding_up": 0.766,
+   "feeding_down": 0.853,
+   "licking": 0.863,
+   "drinking": 0.699,
+   "lying": 0.986
+  },
+  "table3_average": 0.737,
+  "difference": 0.0,
+  "largest_class_difference": 0.0,
+  "folds": {}
+ },
+ "UWB+HD retrained, scikit-learn 1.10": {
+  "how": "authors' code, forests retrained here with a current library",
+  "average": 0.758,
+  "class_f1": {
+   "walking": 0.211,
+   "standing": 0.906,
+   "feeding_up": 0.764,
+   "feeding_down": 0.854,
+   "licking": 0.864,
+   "drinking": 0.72,
+   "lying": 0.985
+  },
+  "table3_average": 0.737,
+  "difference": 0.021,
+  "largest_class_difference": 0.137,
+  "folds": {
+   "1": {
+    "macro_f1": 0.7689,
+    "f1": {
+     "walking": 0.1797,
+     "standing": 0.8876,
+     "feeding_up": 0.7476,
+     "feeding_down": 0.82,
+     "licking": 0.9622,
+     "drinking": 0.8026,
+     "lying": 0.9823
+    }
+   },
+   "2": {
+    "macro_f1": 0.7355,
+    "f1": {
+     "walking": 0.1878,
+     "standing": 0.8798,
+     "feeding_up": 0.7798,
+     "feeding_down": 0.8463,
+     "licking": 0.7647,
+     "drinking": 0.7123,
+     "lying": 0.9776
+    }
+   },
+   "3": {
+    "macro_f1": 0.7666,
+    "f1": {
+     "walking": 0.1831,
+     "standing": 0.9305,
+     "feeding_up": 0.7987,
+     "feeding_down": 0.8461,
+     "licking": 0.9112,
+     "drinking": 0.707,
+     "lying": 0.9898
+    }
+   },
+   "4": {
+    "macro_f1": 0.7663,
+    "f1": {
+     "walking": 0.2874,
+     "standing": 0.9027,
+     "feeding_up": 0.7592,
+     "feeding_down": 0.8696,
+     "licking": 0.8837,
+     "drinking": 0.6757,
+     "lying": 0.9861
+    }
+   },
+   "5": {
+    "macro_f1": 0.7513,
+    "f1": {
+     "walking": 0.2171,
+     "standing": 0.9316,
+     "feeding_up": 0.7357,
+     "feeding_down": 0.8874,
+     "licking": 0.7977,
+     "drinking": 0.7019,
+     "lying": 0.988
+    }
+   }
+  }
+ },
+ "not_reproduced": {
+  "RGBm (four views)": {
+   "table3_average": 0.632,
+   "why": "needs the other three cameras; quoted as a published reference only"
+  }
+ }
+}

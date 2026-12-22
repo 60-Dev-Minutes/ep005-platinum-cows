@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Before and now</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="1920" height="1080"></canvas>
+<script>
+"use strict";
+// Every frame is a pure function of time, so the video is reproducible. All numbers come from promo.json.
+const W=1920,H=1080,DURATION=56,DRAWN=new URLSearchParams(location.search).get("mode")==="drawn",g=document.getElementById("c").getContext("2d",{alpha:false});
+const COL={1:"#d81b72",2:"#f2f2f2",3:"#ffa600",5:"#8a8f3c",6:"#66e3d4",7:"#2a6fdb"},INK={1:"#fff",2:"#111",3:"#111",5:"#111",6:"#111",7:"#fff"},NAME={0:"Unknown",1:"Walking",2:"Standing",3:"Feeding",5:"Licking",6:"Drinking",7:"Lying"},GREY="#9a9a9a",DIM="#6a6a6a";
+const CLS=["Walking","Standing","Feeding, head up","Feeding, head down","Licking","Drinking","Lying"],T={before:5,wipe:13.4,rewind:18.4,play:19.2,score:34.2,split:45.4,end:51};
+const clamp=x=>Math.max(0,Math.min(1,x)),P=(t,a,d)=>clamp((t-a)/d),O=x=>1-(1-x)**3,IO=x=>x<.5?4*x**3:1-(2-2*x)**3/2,mix=(a,b,k)=>a+(b-a)*k;
+let D,img=new Map();
+function txt(s,x,y,z,w=600,o={}){const{a=1,al="left",col="#fff"}=o;if(a<=0)return 0;g.save();g.globalAlpha*=a;g.font=`${w} ${z}px system-ui`;g.letterSpacing=(z>50?-z*.018:0)+"px";g.textAlign=al;g.fillStyle=col;g.fillText(s,x,y);const m=g.measureText(s).width;g.restore();return m}
+function say(lines,t,a,b,x,y,z,o={}){lines.forEach((s,i)=>{const k=O(P(t,a+i*.14,.5));txt(s,x,y+i*z*1.16+(1-k)*18,z,o.w||700,{...o,a:k*(1-P(t,b-.3,.3))*(o.a??1)})})}
+function rr(x,y,w,h,r){g.beginPath();g.roundRect(x,y,Math.max(w,.01),h,r)}
+function tag(s,x,y,on){g.font="700 26px system-ui";g.letterSpacing="0px";const w=g.measureText(s).width+30;rr(x,y,w,42,6);if(on){g.fillStyle="#fff";g.fill()}else{g.fillStyle="#000c";g.fill();g.strokeStyle="#fff";g.lineWidth=2;g.stroke()}txt(s,x+15,y+30,26,700,{col:on?"#111":"#fff"});return w}
+// ---- barn view: real frame, or the same answers acted out by drawn cows
+async function picture(i){if(DRAWN)return null;const t=D.t[i];if(!img.has(t)){const m=new Image();m.src=`/frame/budget/${t}.jpg`;await m.decode();img.set(t,m);if(img.size>4)img.delete(img.keys().next().value)}return img.get(t)}
+function barn(i,m){if(DRAWN)drawnBarn(i);else g.drawImage(m,0,0)}
+function cows(i,a=1,edge=1e9){ // labels for every cow the camera named in this frame
+  const L=[];for(let c=0;c<16;c++){const b=D.box[c][i];if(b&&D.src[c][i]===1)L.push({c,b,k:D.act[c][i]})}
+  g.save();g.globalAlpha=a;L.forEach(({b,k})=>{g.strokeStyle=COL[k];g.lineWidth=3;rr(b[0],b[1],b[2]-b[0],b[3]-b[1],6);g.stroke()});
+  const put=[];L.sort((p,q)=>p.b[1]-q.b[1]).forEach(({c,b,k})=>{g.font="600 21px system-ui";const s=`Cow ${c+1}`,w1=g.measureText(s).width;g.font="700 21px system-ui";const w=w1+g.measureText(NAME[k]).width+25;let x=Math.max(100,Math.min(b[0],1800-w)),y=Math.max(4,b[1]-31);
+    for(let n=0;n<40&&put.some(p=>x<p.x+p.w+3&&p.x<x+w+3&&y<p.y+31&&p.y<y+31);n++)y+=n%2?-(n+1)*8:(n+1)*8;put.push({x,y,w});rr(x,y,w,29,5);g.fillStyle=COL[k];g.fill();txt(s,x+8,y+22,21,500,{col:INK[k]});txt(NAME[k],x+15+w1,y+22,21,700,{col:INK[k]})});g.restore()}
+function clock(i,x,y,note){const w=txt(D.local[i].slice(0,5),x,y,34,700);txt(note,x+w+16,y,24,400,{col:"#c9c9c9"})}
+// ---- scenes
+function foot(s,a=1){txt(s,1880,1056,21,400,{al:"right",col:GREY,a})}
+async function draw(t){
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle="#000";g.fillRect(0,0,W,H);
+  if(t<T.score){
+    const pre=t<T.wipe,n=D.clip.length;let i=pre?D.raw[Math.min(D.raw.length-1,Math.floor(P(t,0,T.wipe)*D.raw.length))]:t<T.rewind?D.still:t<T.play?D.clip[Math.round(D.still_clip*(1-IO(P(t,T.rewind,T.play-T.rewind))))]:D.clip[Math.min(n-1,Math.floor(P(t,T.play,T.score-.6-T.play)*n))];
+    const m=await picture(i),z=mix(1,.84,IO(P(t,T.rewind,.9))),out=1-P(t,T.score-.35,.35);g.save();g.globalAlpha=out;g.translate(mix(0,-56,1),0);g.scale(z,z);barn(i,m);
+    if(!pre){const x=mix(0,1880,IO(P(t,T.wipe+.2,1.7)));g.save();g.beginPath();g.rect(0,0,x,H);g.clip();cows(i);g.restore();if(x<1870){g.fillStyle="#fff";g.fillRect(x-3,0,6,H)}}
+    g.restore();
+    const dark=t<T.before?.5*(1-P(t,T.before-.6,.6)):0;if(dark){g.fillStyle=`rgba(0,0,0,${dark})`;g.fillRect(0,0,W,H)}
+    say(["Can a NZ$50 camera replace","a smart cow collar?"],t,.35,T.before,800,850,74);
+    if(t>=T.before&&t<T.rewind){const b=t<T.wipe+1,k=O(P(t,b?T.before:T.wipe+1,.4));g.globalAlpha=k*(1-P(t,T.rewind-.3,.3));tag(b?"BEFORE":"NOW",800,752,!b);g.globalAlpha=1}
+    say(["Hours of footage.","Someone still has to watch it."],t,T.before+.2,9.2,800,872,64);
+    say(["Or you hang a sensor","on every cow's neck."],t,9.3,T.wipe+.7,800,872,64);
+    say(["The camera names each cow","and says what she is doing."],t,T.wipe+1.6,T.rewind,800,872,64);
+    say([`Human labels agree with ${D.still_right} of these ${D.still_seen} answers.`],t,T.wipe+2.6,T.rewind,800,1004,30,{w:400,col:"#c9c9c9"});
+    if(t>=T.rewind)panel(t,i,out);
+    if(pre||t<T.rewind)g.globalAlpha=1,clockbar(i,t);
+    foot(DRAWN?"Drawn from the camera's saved answers. Simulation: one barn, one day.":"Simulation: research footage cut to budget-camera quality. One barn, one day.",out)
+  }
+  else if(t<T.split)score(t);else if(t<T.end)split(t);else await end(t);
+}
+function clockbar(i,t){g.save();g.globalAlpha=P(t,T.before,.4);g.fillStyle="#000b";rr(64,1004,470,52,6);g.fill();clock(i,80,1042,"one frame every 15 seconds");g.restore()}
+function panel(t,i,out){
+  const x0=1010,x1=1690,y0=606,h=25.4,n=D.clip.length,now=t<T.play?0:D.clip.indexOf(i)+1,k=O(P(t,T.rewind+.3,.6));g.save();g.globalAlpha=k*out;
+  txt("What each cow did",x0,y0-24,34,700);txt(`${D.local[D.clip[0]].slice(0,5)} to ${D.local[i].slice(0,5)}`,1880,y0-24,28,600,{al:"right",col:"#c9c9c9"});
+  for(let c=0;c<16;c++){const y=y0+c*h;txt(String(c+1),x0-12,y+19,20,600,{al:"right",col:"#c9c9c9"});g.fillStyle="#1c1c1c";g.fillRect(x0,y+2,x1-x0,h-5);
+    for(let q=0;q<now;){const j=D.clip[q],a=D.act[c][j],s=D.src[c][j];let e=q;while(e<now&&D.act[c][D.clip[e]]===a&&D.src[c][D.clip[e]]===s)e++;g.fillStyle=a?COL[a]:"#1c1c1c";g.globalAlpha=k*out*(s===1?1:.42);const xa=x0+(x1-x0)*q/n,xb=x0+(x1-x0)*e/n;g.fillRect(xa,y+2,xb-xa,h-5);q=e}
+    g.globalAlpha=k*out;if(now){const a=D.act[c][i],s=D.src[c][i];g.fillStyle=COL[a]||"#333";g.globalAlpha=k*out*(s===1?1:.42);rr(x1+14,y+5,14,14,3);g.fill();g.globalAlpha=k*out*(s===1?1:.78);txt(NAME[a],x1+37,y+19,20,s===1?600:400)}}
+  g.restore();
+  const cap=[[T.play+.3,T.play+5,["All 16 cows, every 15 seconds,","from one camera view."]],[T.play+5.1,T.play+9.6,["Out of sight? Faded means","it is a marked guess."]],[T.play+9.7,T.score,[`Matches the human labels`,`${Math.round(D.agree*100)}% of the time in this clip.`]]];
+  cap.forEach(([a,b,l])=>say(l,t,a,b,1880,72,40,{al:"right",w:600}))
+}
+function score(t){
+  const s=D.scores,x0=120,U=1900,X=v=>x0+v*U,R=[["One camera view, published",s.one,.9,GREY],["Four camera views, published",s.four,1.3,GREY],["Collar sensor",s.collar,1.9,GREY],["One camera view, now",s.now,3.2,"#fff"]],u=t-T.score,out=1-P(t,T.split-.35,.35);g.save();g.globalAlpha=out;
+  say(["How closely does each one match human labels?"],t,T.score+.1,99,x0,132,56);say(["Average score over seven activities. 1.00 would be perfect."],t,T.score+.4,99,x0,186,30,{w:400,col:"#c9c9c9"});
+  const y=j=>286+j*128,nowv=s.now*O(P(u,3.2,2.2)),med=[["Bronze",s.one],["Silver",s.four],["Gold",s.collar]];
+  med.forEach(([n,v],j)=>{const k=O(P(u,2.5+j*.12,.5)),hit=nowv>v;g.save();g.globalAlpha=out*k;g.strokeStyle=hit?"#fff":DIM;g.lineWidth=2;g.setLineDash([7,8]);g.beginPath();g.moveTo(X(v),262);g.lineTo(X(v),828);g.stroke();g.restore();txt(n,X(v),866,30,hit?700:400,{al:j===0?"right":j===1?"center":"left",a:k,col:hit?"#fff":GREY})});
+  R.forEach(([n,v,a,col],j)=>{const k=O(P(u,a,j===3?2.2:.9)),q=O(P(u,a-.2,.4));txt(n,x0,y(j)+26,32,j===3?700:500,{a:q,col:j===3?"#fff":"#c9c9c9"});rr(x0,y(j)+40,v*U*k,46,[0,4,4,0]);g.fillStyle=col;g.fill();if(k>.16)txt((v*k).toFixed(3),X(v*k)-14,y(j)+75,34,700,{al:"right",col:"#111"})});
+  say([`Level reached: ${D.tier}`],t,T.score+5.6,99,x0,960,64);
+  txt("Published scores: MmCows paper, under its own test rules. Now: all 16 cows, in or out of sight. Collar: the ten cows that wear one.",x0,1056,21,400,{col:GREY,a:O(P(u,1,.6))});g.restore()
+}
+function split(t){
+  const u=t-T.split,out=1-P(t,T.end-.35,.35),x0=560,X=v=>x0+v*1180;g.save();g.globalAlpha=out;
+  const w=D.classes.filter(c=>c.camera>c.collar).length,words=["none","one","two","three","four","five","six","seven"],win=CLS.filter((_,i)=>D.classes[i].camera>D.classes[i].collar).join(" and ").toLowerCase();
+  say([`The camera wins on ${win}.`,`The collar wins the other ${words[7-w]}.`],t,T.split+.1,99,120,130,60);
+  g.globalAlpha=out*O(P(u,.5,.5));g.fillStyle="#fff";g.beginPath();g.arc(1530,118,12,0,7);g.fill();txt("Camera",1554,129,30,600);g.strokeStyle=GREY;g.lineWidth=4;g.beginPath();g.arc(1710,118,11,0,7);g.stroke();txt("Collar",1734,129,30,600,{col:"#c9c9c9"});g.globalAlpha=out;
+  D.classes.forEach((c,j)=>{const y=320+j*98,k=O(P(u,.6+j*.1,.7)),m=(c.camera+c.collar)/2,a=X(mix(m,c.camera,k)),b=X(mix(m,c.collar,k));g.save();g.globalAlpha=out*O(P(u,.5+j*.1,.4));txt(CLS[j],120,y+11,32,500);g.fillStyle="#1c1c1c";g.fillRect(x0,y-1,1180,2);g.strokeStyle="#777";g.lineWidth=6;g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.stroke();g.fillStyle="#000";g.beginPath();g.arc(b,y,13,0,7);g.fill();g.strokeStyle=GREY;g.lineWidth=4;g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(a,y,14,0,7);g.fill();
+    const L=c.camera<c.collar;txt(c.camera.toFixed(2),a+(L?-26:26),y+10,28,700,{al:L?"right":"left"});txt(c.collar.toFixed(2),b+(L?26:-26),y+10,28,400,{al:L?"left":"right",col:"#c9c9c9"});g.restore()});
+  txt("Same ten cows, same moments. 1.00 would be perfect.",120,1056,21,400,{col:GREY});g.restore()
+}
+async function end(t){
+  const i=D.still,m=await picture(i);g.save();g.translate(-56,0);g.globalAlpha=.34*P(t,T.end,.6);barn(i,m);cows(i,.34*P(t,T.end,.6));g.restore();
+  say(["One camera. 16 cows.",`${D.tier}.`],t,T.end+.2,99,800,792,92);say(["Not a collar replacement yet."],t,T.end+1.1,99,800,976,44,{w:500,col:"#dcdcdc"});
+  txt("60 Dev Minutes, episode 5",800,1028,24,600,{a:O(P(t,T.end+1.6,.5)),col:"#c9c9c9"});
+  txt(DRAWN?"Drawn from saved results. Scores measured on the MmCows dataset (Vu et al., 2024).":"Footage: MmCows dataset (Vu et al., 2024), CC BY-NC-SA 4.0, resized, compressed and labelled.",800,1062,21,400,{a:O(P(t,T.end+1.6,.5)),col:GREY});
+}
+// ---- shareable cut: a drawn pen in the same perspective, cows acted out from the saved answers
+const poly=(p,f,st,lw=3)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(f){g.closePath();g.fillStyle=f;g.fill()}if(st){g.strokeStyle=st;g.lineWidth=lw;g.lineJoin=g.lineCap="round";g.stroke()}},lerp2=(a,b,k)=>[mix(a[0],b[0],k),mix(a[1],b[1],k)];
+const PEN=[[99,1074],[97,5],[801,41],[1050,116],[1807,293],[1756,360],[1739,434],[1504,532],[1428,558],[1419,587],[1316,626],[1270,617],[1013,720],[291,960],[235,1074]];
+function rnd(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function drawnBarn(i){
+  g.save();poly(PEN);g.clip();g.fillStyle="#3a332d";g.fillRect(0,0,W,H);
+  poly([[97,5],[801,41],[1050,116],[1050,150],[640,158],[97,150]],"#59636b");for(let k=0;k<16;k++)poly([[110+k*46,8+k*2.2],[110+k*46,152]],null,"#4b545b",2);
+  poly([[97,146],[196,146],[262,560],[300,960],[235,1080],[97,1080]],"#6b615a");
+  poly([[205,160],[372,154],[505,246],[930,742],[345,942],[262,560]],"#2c2723");poly([[372,154],[505,246],[930,742],[1000,720],[700,372],[520,232],[430,150]],"#4a3f36");
+  poly([[1100,372],[1200,338],[1640,470],[1400,560],[1040,690]],"#332d28");
+  poly([[800,150],[860,140],[1480,392],[1560,440],[1500,470],[1190,336]],"#5c5148");poly([[830,140],[858,132],[1560,392],[1560,420]],"#8a5a3c");
+  for(let k=0;k<11;k++){const a=lerp2([1010,118],[1700,306],k/10.4),z=mix(.62,1.25,k/10);poly([[a[0],a[1]-6*z],[a[0]+62*z,a[1]+8*z],[a[0]+52*z,a[1]+48*z],[a[0]-6*z,a[1]+32*z]],"#2f77ad");poly([[a[0]+4*z,a[1]-1*z],[a[0]+57*z,a[1]+11*z],[a[0]+53*z,a[1]+21*z],[a[0]+1*z,a[1]+8*z]],"#1f5682")}
+  poly([[912,140],[1750,352]],null,"#a9a59c",4);for(let k=0;k<26;k++){const a=lerp2([912,140],[1750,352],k/25);poly([a,[a[0]-6,a[1]+mix(26,62,k/25)]],null,"#a9a59c",3)}
+  poly([[438,112],[620,110],[1072,246],[1066,330],[694,362],[500,240]],"#574b40");
+  poly([[458,116],[560,114],[572,134],[466,136]],"#d8a531");poly([[474,120],[552,119],[558,129],[480,130]],"#7fb6c9");
+  poly([[1196,572],[1386,526],[1424,556],[1418,590],[1316,628],[1192,640]],"#d8a531");poly([[1300,585],[1384,540],[1412,560],[1320,606]],"#7fb6c9");poly([[1210,560],[1286,546],[1302,566],[1226,588]],"#8d4a50");
+  const P0=[];for(let c=0;c<16;c++){let b=null,q=i;for(let n=0;n<5&&q>=0;n++,q--)if(D.box[c][q]&&D.src[c][q]===1){b=D.box[c][q];break}if(b){let v=0;for(let n=q-1;n>=Math.max(0,q-3);n--)if(D.box[c][n]){v=b[0]-D.box[c][n][0];break}P0.push({c,b,k:D.act[c][q],v})}}
+  P0.sort((a,b)=>a.b[3]-b.b[3]).forEach(q=>cow(q));
+  const rail="#b9bec2";[[[440,138],[500,170],[1066,250]],[[500,170],[500,240]],[[540,205],[690,262],[1066,250]],[[690,262],[694,362]],[[694,300],[1068,286]],[[694,335],[1068,322]],[[1068,240],[1066,330]],[[880,256],[884,344]],[[560,116],[860,270]],[[620,112],[960,262]]].forEach(l=>poly(l,null,rail,5));
+  poly([[1108,128],[1046,704]],null,"#7d8a72",20);[[0,0],[62,52],[112,112]].forEach(([a,b])=>poly([[322+a*.12,754+a*1.0],[930,582+b*.92],[1040,556+b*.86]],null,rail,7));[[322,752,345,945],[934,582,918,744],[1010,562,994,716]].forEach(([a,b,c,d])=>poly([[a,b],[c,d]],null,rail,9));
+  poly([[1040,556],[1240,506],[1560,408],[1760,352]],null,rail,7);poly([[1046,690],[1220,622]],null,rail,6);for(let k=0;k<7;k++){const a=lerp2([1066,548],[1236,507],k/6);poly([a,[a[0]-10,a[1]+mix(136,112,k/6)]],null,rail,5)}
+  poly([[190,120],[262,640],[292,960]],null,rail,10);g.restore()
+}
+function cow({c,b,k,v}){ // a flat Holstein filling the given box
+  const w=b[2]-b[0],h=b[3]-b[1],front=w/h<.86,flip=k===3||k===6?b[0]<560:Math.abs(v)>10?v<0:rnd(c+3)>.5,dark=rnd(c+1)>.5,A=dark?"#1d1c1b":"#ece8e0",B=dark?"#ece8e0":"#1d1c1b",pink="#d99a94";
+  g.save();g.translate(b[0],b[1]);if(flip&&!front){g.translate(w,0);g.scale(-1,1)}const X=x=>x*w,Y=y=>y*h,el=(x,y,rx,ry,f,ro=0)=>{g.beginPath();g.ellipse(X(x),Y(y),X(rx),Y(ry),ro,0,7);g.fillStyle=f;g.fill()},leg=(x,y,x2,f)=>{g.strokeStyle=f;g.lineWidth=Math.max(3,(front?.13:.055)*w);g.lineCap="round";g.beginPath();g.moveTo(X(x),Y(y));g.lineTo(X(x2),Y(.95));g.stroke()};
+  const spots=()=>{for(let n=0;n<5;n++)el(.1+.72*rnd(c*9+n+1),.12+.52*rnd(c*7+n+40),.06+.1*rnd(c*5+n+80),.07+.13*rnd(c*3+n+120),B,rnd(c+n)*3)};
+  if(k===7){ // lying
+    g.beginPath();g.roundRect(X(.03),Y(.34),X(.8),Y(.6),Y(.28));g.fillStyle=A;g.fill();g.save();g.clip();g.translate(0,Y(.22));spots();g.restore();el(.3,.93,.2,.06,A);el(.62,.93,.16,.055,A);el(.86,.38,.1,.17,A,.5);el(.93,.47,.055,.1,"#cfc4ba",.4);el(.79,.24,.05,.05,A,-.5);
+  }else if(front){ // seen from behind or ahead
+    leg(.3,.6,.28,A);leg(.7,.6,.72,A);el(.5,.4,.42,.33,A);g.save();g.beginPath();g.ellipse(X(.5),Y(.4),X(.42),Y(.33),0,0,7);g.clip();spots();g.restore();el(.5,.66,.15,.08,pink);g.strokeStyle=B;g.lineWidth=Math.max(2,.05*w);g.beginPath();g.moveTo(X(.5),Y(.12));g.lineTo(X(.52),Y(.62));g.stroke();
+  }else{
+    const s=k===1?.07:0,down=k===3||k===5||k===6;leg(.17,.55,.13-s,A);leg(.27,.55,.27+s,A);leg(.62,.55,.6-s,A);leg(.72,.55,.74+s,A);
+    g.beginPath();g.moveTo(X(.68),Y(.2));g.lineTo(X(down?.9:.88),Y(down?.5:.06));g.lineTo(X(down?.97:.95),Y(down?.66:.24));g.lineTo(X(.74),Y(.56));g.closePath();g.fillStyle=A;g.fill();
+    g.beginPath();g.roundRect(X(.07),Y(.13),X(.74),Y(.5),Y(.17));g.fillStyle=A;g.fill();g.save();g.clip();spots();g.restore();el(.32,.65,.08,.07,pink);
+    const hx=down?.92:.9,hy=down?.68:.15;el(hx,hy,.075,.13,A,down?-.3:-.9);el(hx+(down?.01:.055),hy+(down?.11:.07),.04,.06,"#cfc4ba");el(hx-.065,hy-.08,.04,.035,B,-.5);g.strokeStyle=B;g.lineWidth=Math.max(2,.014*w);g.beginPath();g.moveTo(X(.08),Y(.2));g.quadraticCurveTo(X(.015),Y(.36),X(.04),Y(.62));g.stroke();
+  }g.restore()}
+async function shot(t){await draw(t);return g.canvas.toDataURL("image/jpeg",.95).split(",")[1]}
+(async()=>{D=await(await fetch("/promo.json")).json();await draw(+(new URLSearchParams(location.search).get("t")||0));window.ready=true})();
+</script></html>

@@ -1,0 +1,40 @@
+{
+ "note": "SHA-256 over sorted 'path sha256' lines of each manifest; no data is included",
+ "sets": {
+  "cam1": {
+   "files": 5040,
+   "bytes": 4921318128,
+   "sha256": "917f24d5c667d3ddb8b0adf0890c5b8e0701132c5c113f44937a4ee828df3620"
+  },
+  "labels": {
+   "files": 20173,
+   "bytes": 47913682,
+   "sha256": "51d1563e6e1cf4a08c915c0d9370deaf193fec32b76554817dca859efa92a1bc"
+  },
+  "sensor": {
+   "files": 20,
+   "bytes": 375044685,
+   "sha256": "6acf4c3e78ceca741a14dd2d918f8d134c5611871979954eef8529c4baa05192"
+  },
+  "sensor_weights": {
+   "files": 5,
+   "bytes": 49372227,
+   "sha256": "ec84e9bcdbb524000aaa4abd1321e9a7f0e54dc51524e23c300e83b4fd2df93d"
+  },
+  "preds": {
+   "files": 20153,
+   "bytes": 15839037,
+   "sha256": "ce0566d2a5fd7f07e66b32ed9a51bf3ef6aa0eda5e8327c4a82bb21623980036"
+  },
+  "pilot": {
+   "files": 10801,
+   "bytes": 7470185350,
+   "sha256": "291795d48927590aa0fc2bf96715adb7e2cfefc96624890fb921c1aac12f0065"
+  },
+  "burst": {
+   "files": 17280,
+   "bytes": 12833631755,
+   "sha256": "84dcd808f966a99c5648cab780fa80b76c669ba60b296d07b8a9afb427e1f64e"
+  }
+ }
+}
