@@ -1,0 +1,1009 @@
+{
+ "note": "validation hours only; guided the design, never a result",
+ "networks_averaged": {
+  "one_pair": 0.6694,
+  "two_pairs": 0.6925,
+  "three_pairs": 0.6947,
+  "triple": 0.6971,
+  "triple_and_pair": 0.6948,
+  "all_four": 0.6982
+ },
+ "tree_changes": {
+  "as now": {
+   "oof": 0.65252287328,
+   "triple": 0.6966388027799999,
+   "all four": 0.69457854596
+  },
+  "rows by a change count half": {
+   "oof": 0.65369822688,
+   "triple": 0.69545275318,
+   "all four": 0.69724700806
+  },
+  "rows by a change count a fifth": {
+   "oof": 0.6529155167,
+   "triple": 0.69412136388,
+   "all four": 0.69472160346
+  },
+  "within 4 s count half": {
+   "oof": 0.65302005314,
+   "triple": 0.6975835861799999,
+   "all four": 0.70016654188
+  },
+  "hidden cows count half": {
+   "oof": 0.65295829576,
+   "triple": 0.69959410046,
+   "all four": 0.70257667568
+  },
+  "slower, longer": {
+   "oof": 0.65312309106,
+   "triple": 0.7006376356799999,
+   "all four": 0.6980061688
+  },
+  "fewer rounds": {
+   "oof": 0.65346037012,
+   "triple": 0.70001338264,
+   "all four": 0.70129834618
+  },
+  "more rounds": {
+   "oof": 0.65150723158,
+   "triple": 0.69513425468,
+   "all four": 0.69611390424
+  },
+  "stronger smoothing": {
+   "oof": 0.6560561360799999,
+   "triple": 0.7032260339199999,
+   "all four": 0.7011316512000001
+  },
+  "fewer features per tree": {
+   "oof": 0.65448700498,
+   "triple": 0.69851199052,
+   "all four": 0.70007653782
+  }
+ },
+ "recurrent_network_share": {
+  "0.0": {
+   "held out": 0.6584,
+   "triple": 0.6972,
+   "all four": 0.6982
+  },
+  "0.3": {
+   "held out": 0.668,
+   "triple": 0.7012,
+   "all four": 0.6994
+  },
+  "0.5": {
+   "held out": 0.669,
+   "triple": 0.7048,
+   "all four": 0.6996
+  },
+  "1.0": {
+   "held out": 0.6568,
+   "triple": 0.6972,
+   "all four": 0.6916
+  }
+ },
+ "recurrent_network_variants": {
+  "as is": {
+   "oof alone": 0.6563,
+   "triple alone": 0.6948,
+   "all four alone": 0.6867,
+   "oof with trees": 0.6693,
+   "triple with trees": 0.7054,
+   "all four with trees": 0.6996
+  },
+  "labels within 1 s": {
+   "oof alone": 0.6556,
+   "triple alone": 0.6951,
+   "all four alone": 0.6869,
+   "oof with trees": 0.6685,
+   "triple with trees": 0.7071,
+   "all four with trees": 0.6999
+  },
+  "also predicts the last 15 s": {
+   "oof alone": 0.6553,
+   "triple alone": 0.6942,
+   "all four alone": 0.6922,
+   "oof with trees": 0.6692,
+   "triple with trees": 0.7028,
+   "all four with trees": 0.6978
+  },
+  "both": {
+   "oof alone": 0.6553,
+   "triple alone": 0.6965,
+   "all four alone": 0.6909,
+   "oof with trees": 0.6692,
+   "triple with trees": 0.7065,
+   "all four with trees": 0.7044
+  },
+  "looks at the herd": {
+   "oof alone": 0.6492,
+   "triple alone": 0.6856,
+   "all four alone": 0.6903,
+   "oof with trees": 0.6679,
+   "triple with trees": 0.7019,
+   "all four with trees": 0.7011
+  }
+ },
+ "crops": [
+  {
+   "view": "as trained",
+   "cow": 0.826,
+   "f1": 0.718,
+   "balanced_loss": 0.734,
+   "head_up_down": 0.853,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.415,
+   "stand": 0.924,
+   "fup": 0.668,
+   "fdn": 0.823,
+   "lick": 0.535,
+   "drink": 0.666,
+   "lie": 0.999
+  },
+  {
+   "view": "tighter",
+   "cow": 0.835,
+   "f1": 0.717,
+   "balanced_loss": 0.742,
+   "head_up_down": 0.847,
+   "walk_stand": 0.941,
+   "drink_stand": 0.98,
+   "walk": 0.415,
+   "stand": 0.921,
+   "fup": 0.659,
+   "fdn": 0.819,
+   "lick": 0.547,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "view": "wider",
+   "cow": 0.812,
+   "f1": 0.722,
+   "balanced_loss": 0.726,
+   "head_up_down": 0.856,
+   "walk_stand": 0.937,
+   "drink_stand": 0.979,
+   "walk": 0.395,
+   "stand": 0.92,
+   "fup": 0.665,
+   "fdn": 0.824,
+   "lick": 0.615,
+   "drink": 0.638,
+   "lie": 0.999
+  },
+  {
+   "view": "surroundings darker",
+   "cow": 0.829,
+   "f1": 0.713,
+   "balanced_loss": 0.736,
+   "head_up_down": 0.842,
+   "walk_stand": 0.94,
+   "drink_stand": 0.98,
+   "walk": 0.411,
+   "stand": 0.923,
+   "fup": 0.651,
+   "fdn": 0.812,
+   "lick": 0.54,
+   "drink": 0.657,
+   "lie": 0.999
+  },
+  {
+   "view": "surroundings brighter",
+   "cow": 0.822,
+   "f1": 0.724,
+   "balanced_loss": 0.719,
+   "head_up_down": 0.856,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.414,
+   "stand": 0.925,
+   "fup": 0.668,
+   "fdn": 0.82,
+   "lick": 0.58,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "view": "average of 3",
+   "cow": 0.827,
+   "f1": 0.72,
+   "balanced_loss": 0.728,
+   "head_up_down": 0.854,
+   "walk_stand": 0.94,
+   "drink_stand": 0.98,
+   "walk": 0.411,
+   "stand": 0.924,
+   "fup": 0.665,
+   "fdn": 0.827,
+   "lick": 0.551,
+   "drink": 0.661,
+   "lie": 0.999
+  },
+  {
+   "view": "average of 3",
+   "cow": 0.826,
+   "f1": 0.718,
+   "balanced_loss": 0.727,
+   "head_up_down": 0.852,
+   "walk_stand": 0.94,
+   "drink_stand": 0.98,
+   "walk": 0.419,
+   "stand": 0.925,
+   "fup": 0.664,
+   "fdn": 0.82,
+   "lick": 0.535,
+   "drink": 0.664,
+   "lie": 0.999
+  },
+  {
+   "view": "average of 5",
+   "cow": 0.828,
+   "f1": 0.722,
+   "balanced_loss": 0.726,
+   "head_up_down": 0.854,
+   "walk_stand": 0.94,
+   "drink_stand": 0.98,
+   "walk": 0.421,
+   "stand": 0.925,
+   "fup": 0.671,
+   "fdn": 0.828,
+   "lick": 0.551,
+   "drink": 0.658,
+   "lie": 0.999
+  }
+ ],
+ "two_looks": [
+  {
+   "net": "with_days",
+   "names": "motion, as trained",
+   "behaviour": "as trained",
+   "cow": 0.826,
+   "f1": 0.718,
+   "balanced_loss": 0.734,
+   "head_up_down": 0.853,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.415,
+   "stand": 0.924,
+   "fup": 0.668,
+   "fdn": 0.823,
+   "lick": 0.535,
+   "drink": 0.666,
+   "lie": 0.999
+  },
+  {
+   "net": "with_days",
+   "names": "still, as trained",
+   "behaviour": "bright",
+   "cow": 0.83,
+   "f1": 0.724,
+   "balanced_loss": 0.719,
+   "head_up_down": 0.856,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.414,
+   "stand": 0.925,
+   "fup": 0.668,
+   "fdn": 0.82,
+   "lick": 0.58,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "net": "with_days",
+   "names": "still, tight",
+   "behaviour": "bright",
+   "cow": 0.841,
+   "f1": 0.724,
+   "balanced_loss": 0.719,
+   "head_up_down": 0.856,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.414,
+   "stand": 0.925,
+   "fup": 0.668,
+   "fdn": 0.82,
+   "lick": 0.58,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "net": "with_days",
+   "names": "still, tight",
+   "behaviour": "bright, wide",
+   "cow": 0.841,
+   "f1": 0.733,
+   "balanced_loss": 0.712,
+   "head_up_down": 0.858,
+   "walk_stand": 0.937,
+   "drink_stand": 0.979,
+   "walk": 0.397,
+   "stand": 0.921,
+   "fup": 0.674,
+   "fdn": 0.826,
+   "lick": 0.676,
+   "drink": 0.639,
+   "lie": 0.998
+  },
+  {
+   "net": "transformer",
+   "names": "motion, as trained",
+   "behaviour": "as trained",
+   "cow": 0.691,
+   "f1": 0.65,
+   "balanced_loss": 0.779,
+   "head_up_down": 0.766,
+   "walk_stand": 0.942,
+   "drink_stand": 0.966,
+   "walk": 0.384,
+   "stand": 0.892,
+   "fup": 0.54,
+   "fdn": 0.754,
+   "lick": 0.48,
+   "drink": 0.501,
+   "lie": 0.997
+  },
+  {
+   "net": "transformer",
+   "names": "still, as trained",
+   "behaviour": "bright",
+   "cow": 0.804,
+   "f1": 0.649,
+   "balanced_loss": 0.784,
+   "head_up_down": 0.771,
+   "walk_stand": 0.936,
+   "drink_stand": 0.967,
+   "walk": 0.373,
+   "stand": 0.891,
+   "fup": 0.55,
+   "fdn": 0.749,
+   "lick": 0.481,
+   "drink": 0.503,
+   "lie": 0.998
+  },
+  {
+   "net": "transformer",
+   "names": "still, tight",
+   "behaviour": "bright",
+   "cow": 0.808,
+   "f1": 0.649,
+   "balanced_loss": 0.784,
+   "head_up_down": 0.771,
+   "walk_stand": 0.936,
+   "drink_stand": 0.967,
+   "walk": 0.373,
+   "stand": 0.891,
+   "fup": 0.55,
+   "fdn": 0.749,
+   "lick": 0.481,
+   "drink": 0.503,
+   "lie": 0.998
+  },
+  {
+   "net": "transformer",
+   "names": "still, tight",
+   "behaviour": "bright, wide",
+   "cow": 0.808,
+   "f1": 0.652,
+   "balanced_loss": 0.814,
+   "head_up_down": 0.767,
+   "walk_stand": 0.93,
+   "drink_stand": 0.967,
+   "walk": 0.377,
+   "stand": 0.902,
+   "fup": 0.538,
+   "fdn": 0.735,
+   "lick": 0.49,
+   "drink": 0.523,
+   "lie": 0.998
+  }
+ ],
+ "mixes_single_picture": [
+  {
+   "mix": "first",
+   "cow": 0.833,
+   "f1": 0.692,
+   "balanced_loss": 0.868,
+   "head_up_down": 0.846,
+   "walk_stand": 0.898,
+   "drink_stand": 0.976,
+   "walk": 0.36,
+   "stand": 0.935,
+   "fup": 0.658,
+   "fdn": 0.808,
+   "lick": 0.4,
+   "drink": 0.685,
+   "lie": 0.999
+  },
+  {
+   "mix": "days",
+   "cow": 0.841,
+   "f1": 0.724,
+   "balanced_loss": 0.719,
+   "head_up_down": 0.856,
+   "walk_stand": 0.939,
+   "drink_stand": 0.98,
+   "walk": 0.414,
+   "stand": 0.925,
+   "fup": 0.668,
+   "fdn": 0.82,
+   "lick": 0.58,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "mix": "vit",
+   "cow": 0.808,
+   "f1": 0.649,
+   "balanced_loss": 0.784,
+   "head_up_down": 0.771,
+   "walk_stand": 0.936,
+   "drink_stand": 0.967,
+   "walk": 0.373,
+   "stand": 0.891,
+   "fup": 0.55,
+   "fdn": 0.749,
+   "lick": 0.481,
+   "drink": 0.503,
+   "lie": 0.998
+  },
+  {
+   "mix": "first + days",
+   "cow": 0.844,
+   "f1": 0.722,
+   "balanced_loss": 0.767,
+   "head_up_down": 0.856,
+   "walk_stand": 0.927,
+   "drink_stand": 0.98,
+   "walk": 0.401,
+   "stand": 0.935,
+   "fup": 0.672,
+   "fdn": 0.827,
+   "lick": 0.528,
+   "drink": 0.69,
+   "lie": 0.999
+  },
+  {
+   "mix": "first + vit",
+   "cow": 0.836,
+   "f1": 0.722,
+   "balanced_loss": 0.734,
+   "head_up_down": 0.852,
+   "walk_stand": 0.941,
+   "drink_stand": 0.981,
+   "walk": 0.462,
+   "stand": 0.936,
+   "fup": 0.66,
+   "fdn": 0.822,
+   "lick": 0.515,
+   "drink": 0.659,
+   "lie": 0.999
+  },
+  {
+   "mix": "days + vit",
+   "cow": 0.846,
+   "f1": 0.72,
+   "balanced_loss": 0.688,
+   "head_up_down": 0.858,
+   "walk_stand": 0.95,
+   "drink_stand": 0.98,
+   "walk": 0.451,
+   "stand": 0.926,
+   "fup": 0.666,
+   "fdn": 0.828,
+   "lick": 0.551,
+   "drink": 0.623,
+   "lie": 0.999
+  },
+  {
+   "mix": "first + days + vit",
+   "cow": 0.842,
+   "f1": 0.724,
+   "balanced_loss": 0.71,
+   "head_up_down": 0.861,
+   "walk_stand": 0.944,
+   "drink_stand": 0.982,
+   "walk": 0.462,
+   "stand": 0.936,
+   "fup": 0.669,
+   "fdn": 0.829,
+   "lick": 0.515,
+   "drink": 0.661,
+   "lie": 0.999
+  }
+ ],
+ "naming_search_partial": [
+  {
+   "fold": 1,
+   "setting": "v1's usual choice",
+   "held_out": 0.653,
+   "triple": 0.656,
+   "all_four": 0.673
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .2",
+   "held_out": 0.652,
+   "triple": 0.665,
+   "all_four": 0.689
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .1",
+   "held_out": 0.649,
+   "triple": 0.661,
+   "all_four": 0.681
+  },
+  {
+   "fold": 1,
+   "setting": "conf .15, tau .2",
+   "held_out": 0.651,
+   "triple": 0.662,
+   "all_four": 0.678
+  },
+  {
+   "fold": 1,
+   "setting": "conf .15, tau .1",
+   "held_out": 0.653,
+   "triple": 0.658,
+   "all_four": 0.677
+  },
+  {
+   "fold": 1,
+   "setting": "conf .15, tau .05",
+   "held_out": 0.65,
+   "triple": 0.67,
+   "all_four": 0.683
+  },
+  {
+   "fold": 1,
+   "setting": "conf .4, tau .1",
+   "held_out": 0.651,
+   "triple": 0.653,
+   "all_four": 0.674
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .1, alpha .5",
+   "held_out": 0.647,
+   "triple": 0.667,
+   "all_four": 0.68
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .1, alpha 1",
+   "held_out": 0.653,
+   "triple": 0.66,
+   "all_four": 0.677
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .1, lam 1",
+   "held_out": 0.649,
+   "triple": 0.665,
+   "all_four": 0.684
+  },
+  {
+   "fold": 1,
+   "setting": "conf .25, tau .1, eps .01",
+   "held_out": 0.651,
+   "triple": 0.651,
+   "all_four": 0.664
+  },
+  {
+   "fold": 2,
+   "setting": "v1's usual choice",
+   "held_out": 0.668,
+   "triple": 0.751,
+   "all_four": 0.71
+  },
+  {
+   "fold": 2,
+   "setting": "conf .25, tau .2",
+   "held_out": 0.665,
+   "triple": 0.759,
+   "all_four": 0.731
+  },
+  {
+   "fold": 2,
+   "setting": "conf .25, tau .1",
+   "held_out": 0.66,
+   "triple": 0.761,
+   "all_four": 0.717
+  },
+  {
+   "fold": 2,
+   "setting": "conf .15, tau .2",
+   "held_out": 0.665,
+   "triple": 0.753,
+   "all_four": 0.723
+  }
+ ],
+ "remember_lost_boxes_when_naming": {
+  "note": "naming F1, five folds; keep = frames a vanished box stays linkable",
+  "keep 1 (used)": 0.8265,
+  "keep 2": 0.8269,
+  "keep 4": 0.8271,
+  "keep 8": 0.8263,
+  "keep 20": 0.8259
+ },
+ "several_looks": [
+  {
+   "looks": "now only",
+   "cow": 0.828,
+   "f1": 0.706
+  },
+  {
+   "looks": "now, 1 s",
+   "cow": 0.828,
+   "f1": 0.704
+  },
+  {
+   "looks": "now, 1, 2 s",
+   "cow": 0.83,
+   "f1": 0.709
+  },
+  {
+   "looks": "now, 1, 2, 4 s",
+   "cow": 0.83,
+   "f1": 0.708
+  },
+  {
+   "looks": "fading weights",
+   "cow": 0.831,
+   "f1": 0.709
+  },
+  {
+   "looks": "1 s ago only",
+   "cow": 0.826,
+   "f1": 0.699
+  },
+  {
+   "looks": "4 s ago only",
+   "cow": 0.823,
+   "f1": 0.666
+  }
+ ],
+ "threshold_strength": {
+  "0.00": {
+   "all_four": 0.6948,
+   "triple": 0.6961
+  },
+  "0.25": {
+   "all_four": 0.7002,
+   "triple": 0.6999
+  },
+  "0.50": {
+   "all_four": 0.6994,
+   "triple": 0.6991
+  },
+  "0.75": {
+   "all_four": 0.6999,
+   "triple": 0.6984
+  },
+  "1.00": {
+   "all_four": 0.6982,
+   "triple": 0.6971
+  },
+  "1.25": {
+   "all_four": 0.6944,
+   "triple": 0.6928
+  }
+ },
+ "carry_previous_answer": {
+  "0.00": {
+   "held_out": 0.6584,
+   "validation": 0.6982
+  },
+  "0.10": {
+   "held_out": 0.6574,
+   "validation": 0.7033
+  },
+  "0.20": {
+   "held_out": 0.6541,
+   "validation": 0.6997
+  },
+  "0.35": {
+   "held_out": 0.6482,
+   "validation": 0.6936
+  },
+  "0.50": {
+   "held_out": 0.6357,
+   "validation": 0.6771
+  }
+ },
+ "what_perfect_answers_would_add": {
+  "now": 0.698,
+  "seen_perfect": 0.939,
+  "unseen_perfect": 0.761,
+  "unseen_under_1min": 0.735,
+  "unseen_over_15min": 0.701
+ },
+ "why_cows_go_missing_for_under_a_minute": {
+  "box given to another cow": 760,
+  "box left without a name": 157,
+  "box under 0.4 confidence": 1009,
+  "hidden from the camera": 2902,
+  "in view, no box": 255,
+  "All": 5083
+ },
+ "two_models_combined": {
+  "note": "held-out segments, all five folds, first run's networks; share is the recurrent network's",
+  "shares": {
+   "0.0": {
+    "arithmetic": 0.6888,
+    "geometric": 0.6888
+   },
+   "0.2": {
+    "arithmetic": 0.6973,
+    "geometric": 0.698
+   },
+   "0.3": {
+    "arithmetic": 0.6986,
+    "geometric": 0.6967
+   },
+   "0.4": {
+    "arithmetic": 0.6995,
+    "geometric": 0.6992
+   },
+   "0.5": {
+    "arithmetic": 0.6939,
+    "geometric": 0.7014
+   },
+   "0.6": {
+    "arithmetic": 0.6982,
+    "geometric": 0.7021
+   },
+   "0.7": {
+    "arithmetic": 0.698,
+    "geometric": 0.6981
+   },
+   "1.0": {
+    "arithmetic": 0.6878,
+    "geometric": 0.6878
+   }
+  },
+  "geometric_half_minus_arithmetic_half": {
+   "mean": 0.0075,
+   "better_in": "17 of 20 held-out segments"
+  }
+ },
+ "perfect_names_or_behaviour": {
+  "note": "non-test hours of folds 1 and 3, one tree model; human answers given to the boxes our detector found, on purpose: a limit, never a result",
+  "rows": [
+   {
+    "fold": 1,
+    "what": "as now",
+    "f1": 0.6921,
+    "by_class": [
+     0.527,
+     0.856,
+     0.673,
+     0.787,
+     0.443,
+     0.611,
+     0.949
+    ]
+   },
+   {
+    "fold": 1,
+    "what": "perfect names",
+    "f1": 0.7115,
+    "by_class": [
+     0.573,
+     0.893,
+     0.68,
+     0.788,
+     0.43,
+     0.647,
+     0.97
+    ]
+   },
+   {
+    "fold": 1,
+    "what": "perfect behaviour",
+    "f1": 0.8878,
+    "by_class": [
+     0.799,
+     0.908,
+     0.914,
+     0.932,
+     0.8,
+     0.915,
+     0.946
+    ]
+   },
+   {
+    "fold": 3,
+    "what": "as now",
+    "f1": 0.682,
+    "by_class": [
+     0.519,
+     0.843,
+     0.679,
+     0.785,
+     0.39,
+     0.613,
+     0.946
+    ]
+   },
+   {
+    "fold": 3,
+    "what": "perfect names",
+    "f1": 0.727,
+    "by_class": [
+     0.569,
+     0.89,
+     0.685,
+     0.81,
+     0.527,
+     0.632,
+     0.976
+    ]
+   },
+   {
+    "fold": 3,
+    "what": "perfect behaviour",
+    "f1": 0.8896,
+    "by_class": [
+     0.845,
+     0.9,
+     0.91,
+     0.92,
+     0.79,
+     0.914,
+     0.948
+    ]
+   }
+  ]
+ },
+ "zoom_on_troughs": {
+  "note": "fold 1's non-test hours, right cow and right box. Looked at close-ups instead of training: at the near trough the human label often cannot be told from the picture",
+  "near_trough": {
+   "cow_times": 2711,
+   "drinking": 409,
+   "drinking_found": 289,
+   "false_drinking": 230
+  },
+  "licking_spots": "nearly all licking is in the far corner, where a cow is about 85 x 74 pixels",
+  "segment_1_licking_missed": "26 of 26: cows stood side-on, a stance the networks had only seen while feeding"
+ },
+ "labels_by_eye": {
+  "note": "a large vision model (Claude Opus 5.6) labelled cows blind, on fold 1's non-test hours only; the aim was to label the twelve unlabelled days",
+  "first_test": {
+   "what": "303 cows, one full-resolution picture each; the guide marked the far mineral block in the wrong place",
+   "auc_networks_then_with_label": {
+    "both troughs": [
+     0.818,
+     0.815
+    ],
+    "feeding, head up or down": [
+     0.861,
+     0.858
+    ],
+    "far mineral block": [
+     0.834,
+     0.822
+    ]
+   }
+  },
+  "second_test": {
+   "what": "168 other cows, five moments each, guide corrected from the paper's pen map; pass mark of +0.03 AUC written down before the run",
+   "places": {
+    "water near": {
+     "n": 64.0,
+     "eye_finds": 0.875,
+     "eye_false": 0.344,
+     "eye_auc": 0.86,
+     "nets_auc": 0.76,
+     "nets_cv": 0.746,
+     "both_cv": 0.812,
+     "gain": 0.066,
+     "passed": true,
+     "right_cow_known": 0.969,
+     "eye_right_same_cows": 0.758,
+     "pipeline_right_same_cows": 0.774
+    },
+    "water far": {
+     "n": 46.0,
+     "eye_finds": 0.913,
+     "eye_false": 0.217,
+     "eye_auc": 0.921,
+     "nets_auc": 0.921,
+     "nets_cv": 0.903,
+     "both_cv": 0.932,
+     "gain": 0.029,
+     "passed": false,
+     "right_cow_known": 0.913,
+     "eye_right_same_cows": 0.857,
+     "pipeline_right_same_cows": 0.857
+    },
+    "mineral far": {
+     "n": 58.0,
+     "eye_finds": 0.87,
+     "eye_false": 0.171,
+     "eye_auc": 0.86,
+     "nets_auc": 0.842,
+     "nets_cv": 0.812,
+     "both_cv": 0.845,
+     "gain": 0.033,
+     "passed": true,
+     "right_cow_known": 0.845,
+     "eye_right_same_cows": 0.816,
+     "pipeline_right_same_cows": 0.735
+    }
+   },
+   "scored_too_early": {
+    "note": "scored once before the labeller for the far places had handed in; it then changed nine of its labels, blind. The numbers above are for its final answers",
+    "mineral_far_gain_then": 0.012
+   }
+  },
+  "what_fixing_mistakes_would_add": {
+   "note": "fold 1, whole pipeline, mistakes where the right cow is known",
+   "macro_now": 0.6969,
+   "near_trough": {
+    "quarter": 0.0075,
+    "half": 0.0156,
+    "all": 0.0327
+   },
+   "mineral_corner": {
+    "quarter": 0.0149,
+    "half": 0.0286,
+    "all": 0.0497
+   }
+  },
+  "the_job": {
+   "note": "mineral corner of the twelve unlabelled days, only cows the networks were unsure about; people-labelled cows hidden among them",
+   "cows": 750,
+   "boxes_without_a_cow": 8,
+   "hidden": {
+    "cows": 41.0,
+    "licking": 16.0,
+    "found": 0.8125,
+    "false_alarms": 0.24,
+    "balanced": 0.7863,
+    "auc_eye": 0.885,
+    "auc_networks": 0.865,
+    "auc_both": 0.91,
+    "logloss_networks": 0.4327,
+    "logloss_both": 0.4108
+   },
+   "all_checked_cows": {
+    "n": 99,
+    "auc_networks": 0.81,
+    "auc_with_labels": 0.877
+   },
+   "a_label_counts_for": 0.75
+  },
+  "decision": "mineral corner only; the near trough is left out because the labels there are no better than the whole pipeline",
+  "outcome": "**Left out.** Trained with and without them. Single pictures: average precision for licking 0.829 to 0.852. Whole system: 0.704 to 0.685. The rule, written before training, asked for both to improve"
+ },
+ "single_picture_vote": {
+  "note": "weight of the single-picture reading beside the two memory models; held-out segments, five folds, first run's networks",
+  "f1": {
+   "0.0": 0.7014,
+   "0.15": 0.7029,
+   "0.25": 0.7014,
+   "0.35": 0.6963,
+   "0.5": 0.6871,
+   "0.7": 0.677,
+   "1.0": 0.6559
+  },
+  "licking": {
+   "0.0": 0.4528,
+   "0.15": 0.4495,
+   "0.25": 0.4547,
+   "0.35": 0.4408,
+   "0.5": 0.437,
+   "0.7": 0.4713,
+   "1.0": 0.4488
+  }
+ },
+ "still_cows_count_less": {
+  "note": "naming F1 on non-test hours, first run's networks, five folds; pictures of a cow that has not moved count less towards her name",
+  "as_now": 0.7852,
+  "best_of_five_settings": 0.7874
+ }
+}

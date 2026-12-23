@@ -6,7 +6,10 @@ scored against human labels.
 The dataset is [MmCows](https://huggingface.co/datasets/neis-lab/mmcows) (CC BY-NC-SA 4.0): one barn in Wisconsin,
 25 July 2023, 16 cows. NZ$50 is a price hypothesis for the camera only. No real budget camera was tested.
 
-**Level reached: Silver.** One page: [`docs/SUMMARY.md`](docs/SUMMARY.md). Full results: [`reports/VERDICT.md`](reports/VERDICT.md). What the data looks like:
+**Level reached: Silver.** That result is final. A second attempt with more footage was started and stopped before its final test, so it has no
+score ([what it tried](docs/EXPERIMENTS.md)).
+
+One page: [`docs/SUMMARY.md`](docs/SUMMARY.md). Full results: [`reports/VERDICT.md`](reports/VERDICT.md). What the data looks like:
 [`docs/AUDIT.md`](docs/AUDIT.md). Everything tried: [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md). Rules: [`PROTOCOL.md`](PROTOCOL.md). Log: [`RUN_LOG.md`](RUN_LOG.md).
 Licences: [`SOURCES.md`](SOURCES.md). Episode material: [`docs/EPISODE.md`](docs/EPISODE.md).
 
@@ -35,9 +38,12 @@ python3 -m venv .bootstrap && .bootstrap/bin/pip install uv
 | `evaluate` / `report` | opens the truth, writes `reports/` and `docs/SUMMARY.md` (no GPU needed) |
 | `extras` | after the verdict: full-resolution control, diagnostics, picture stress tests, pilot, demo reel, episode outline |
 
-Two more, outside the main command: `python scripts/independent_score.py` recomputes the headline scores without any
-`cowcam` code, and `python -m cowcam.promo` renders the before-and-now video (a local cut with research footage and a
-shareable cut with drawn cows).
+Outside the main command:
+- `python scripts/independent_score.py` recomputes the headline scores without any `cowcam` code.
+- `python scripts/how_much_data.py footage` measures how much labelled footage Silver needs. After `all`, run `python -m cowcam.burst`
+  (another 12.8 GB) and `python -m cowcam.v2 outputs first` before it.
+- `python -m cowcam.promo` renders the before-and-now video: a local cut with research footage and a shareable cut with drawn cows.
+- `python -m cowcam.v2 status` shows the unfinished second attempt (`cowcam/v2*.py`). Its rules are in [`PROTOCOL.md`](PROTOCOL.md).
 
 Retraining on another machine gives similar models, not identical ones: GPU training here is not deterministic. The hashes in
 `configs/frozen.json` therefore identify the code, recipe and selections of this run. They cannot confirm retrained weights.

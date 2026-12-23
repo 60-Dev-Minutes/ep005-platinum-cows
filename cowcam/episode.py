@@ -7,6 +7,11 @@ from .report import NICE
 N = ["no answer"] + [NICE[c].lower() for c in CLASSES]
 
 
+def _again(v):
+    r = json.loads((REPORTS / "v2_result.json").read_text()); d = r["deltas"]["B_vs_v1"]; say = "It helped" if d > 0 else "It did not help"
+    return ["## The second try (optional, 20 seconds)", f"Same camera, much more footage: twelve days nobody labelled, which the system labelled for itself, and a few seconds of motion before each decision. {say}: all 16 cows went from {r['B_v1']['macro_f1']:.3f} to **{r['B']['macro_f1']:.3f}**, and the ten collared cows score {r['C_camera']['macro_f1']:.3f} against {r['C_sensor']['macro_f1']:.3f} for the collar. Say on camera that this try was designed after the first scores were known, so the level stays {v['tier']} (`docs/SECOND_ATTEMPT.md`).", ""]
+
+
 def write():
     m = json.loads((REPORTS / "metrics.json").read_text()); ex = json.loads((REPORTS / "local/reel/examples.json").read_text()) if (REPORTS / "local/reel/examples.json").exists() else None
     v, B, C, S, b = m["verdict"], m["B_all16"], m["C_camera"], m["C_sensor"], m["bootstrap"]["30"]; d = m["delta"]; I = m["identity"]
@@ -28,6 +33,7 @@ def write():
          f"- Tier: **{v['tier']}**. Platinum: {v['platinum']}.",
          f"- Where the camera wins: {NICE[best].lower()} ({C['class_f1'][best]:.2f} against {S['class_f1'][best]:.2f}). Where it loses most: {NICE[worst].lower()} ({C['class_f1'][worst]:.2f} against {S['class_f1'][worst]:.2f}).",
          f"- {m['sources'].get('inferred', 0):.0%} of answers were inferred while the cow was out of sight; {I['correctly_identified']:.0%} of visible cow-times were identified correctly.", "",
+         *(_again(v) if (REPORTS / "v2_result.json").exists() else []),
          "## Close", "What the evidence lets us replace today, and the field test that would settle it (`docs/FIELD_TEST.md`).", "",
          "## Recording", "- `python -m cowcam.reel` writes `reports/local/reel/reel.mp4` and `poster.png`. They contain research footage: local use only; CC BY-NC-SA.",
          "- Shareable version: `COWCAM_HOME=runs/synthetic python -m cowcam.reel` (drawn shapes, no score).", "- Live: `python -m cowcam demo`, then use N (next disagreement), R (reveal), V (native/budget), S (scorecard), space (play)."]

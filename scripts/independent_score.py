@@ -1,8 +1,9 @@
 """Second opinion on the headline scores: raw label files plus saved predictions, scikit-learn's F1, no cowcam code.
 
-Run after `evaluate`: python scripts/independent_score.py
+Run after `evaluate`: python scripts/independent_score.py        the frozen first run
+                      python scripts/independent_score.py v2     the second, exploratory attempt
 """
-import json, glob
+import json, glob, sys
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -25,7 +26,8 @@ def where(t):
     for g,k,a,b in seg:
         if a<=t<b: return g,k
 m={t:where(t) for t in ts}; T['g']=T.t.map(lambda t:m[t][0]); T['k']=T.t.map(lambda t:m[t][1]); T['fold']=T.k.map(fold_of)
-P=pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(R+'runs/oof/budget1080/fold_*.parquet'))])
+v2='v2' in sys.argv[1:]
+P=pd.concat([pd.read_parquet(f) for f in sorted(glob.glob(R+('runs/v2/oof/*' if v2 else 'runs/oof/budget1080')+'/fold_*.parquet'))])
 print('roster',len(T),'predictions',len(P),'dup preds',P.duplicated(['t','cow']).sum())
 # each prediction must come from the fold whose TEST segment contains it
 chk=P[['t','cow','fold','p']].merge(T,on=['t','cow'],suffixes=('_p','')); print('fold mismatch',int((chk.fold_p!=chk.fold).sum()))
@@ -39,7 +41,8 @@ J=D[D.cow<=10].merge(W[['t','cow','p','ok']].rename(columns={'p':'s'}),on=['t','
 C=J[J.ok]; print('paired rows',len(C),'excluded',len(J)-len(C))
 c,cc=score(C); s,sc=score(C,'s'); s2,_=score(C,'s2'); print('C camera  ',repr(c),np.round(cc,3)); print('C sensor  ',repr(s),np.round(sc,3)); print('C sensor modern',repr(s2)); print('delta',c-s)
 M=json.load(open(R+'reports/metrics.json'))
-print('MATCHES metrics.json:',np.isclose(b,M['B_all16']['macro_f1']),np.isclose(c,M['C_camera']['macro_f1']),np.isclose(s,M['C_sensor']['macro_f1']),np.isclose(s2,M['C_sensor_modern_sklearn']['macro_f1']))
+if v2: q=json.load(open(R+'reports/v2_result.json')); M=dict(B_all16=q['B'],C_camera=q['C_camera'],C_sensor=q['C_sensor'],C_sensor_modern_sklearn=q['C_sensor_modern'],bootstrap=q['C_vs_sensor'])
+print('MATCHES '+('v2_result.json' if v2 else 'metrics.json')+':',np.isclose(b,M['B_all16']['macro_f1']),np.isclose(c,M['C_camera']['macro_f1']),np.isclose(s,M['C_sensor']['macro_f1']),np.isclose(s2,M['C_sensor_modern_sklearn']['macro_f1']))
 # independent bootstrap: 30-min clock blocks inside each (fold, lighting-group) segment
 rng=np.random.default_rng(11); reps=2000; dl=np.zeros(reps)
 for f,g in C.groupby('fold'):

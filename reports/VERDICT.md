@@ -63,6 +63,8 @@ On validation hours, networks trained on three segments instead of two name 84% 
 The model would have to label those days itself. On validation hours its surest labels are right 92% of the time and cover 63% of cows, so a gain is plausible but not certain.
 Adding a few seconds of motion before each decision was also tried on validation hours: 0.695 to 0.704. Useful, mostly for walking, but not enough for Gold on its own. It has not been run on the test hours.
 
+A second attempt along these lines was started on 23 December 2026 and stopped before its final test. On one fold's practice hours it went from 0.674 to 0.704. It has no result; what it tried is in [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md).
+
 ## What this lets us replace today
 
 No collar yet. On the same ten cows the collar method scores 0.737 and the camera 0.701. What the camera adds is an answer for the six cows that wear no tag, and far better detection of walking (0.41 against 0.07).
@@ -137,5 +139,5 @@ The trees lead by only 0.01 to 0.02. With settings chosen per fold on these same
 
 **Speed.** 50 ms per frame at the median, 77 ms at the 95th percentile, for about 16 boxes, against one frame every 15 seconds. 76 MB of weights, 1.3 GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.
 
-**Compute.** 10.6 accelerator-hours used of a 24-hour budget (the ledger shows 13.6; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
+**Compute.** 17.0 accelerator-hours used of a 24-hour budget: 10.6 for this result and the checks on it, 6.4 for the second attempt (the ledger shows 20.1; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
 

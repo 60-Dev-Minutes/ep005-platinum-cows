@@ -7,11 +7,15 @@
 | Authors' UWB+HD forests | `sensor_model_weights.zip` at the dataset pin | CC BY-NC-SA 4.0 (dataset repository) | verification only |
 | Ultralytics 8.4.251 + `yolo11s.pt` (COCO) | release v8.4.0 | AGPL-3.0 | cow detector starting point |
 | timm `convnext_tiny.in12k_ft_in1k` | via Hugging Face Hub | Apache-2.0 | crop network starting point |
+| timm `vit_small_patch14_reg4_dinov2.lvd142m` | via Hugging Face Hub | Apache-2.0 | second attempt only: starting point of the vision transformer |
 | Paper | [abstract page](https://papers.nips.cc/paper/2024/hash/6d8f3f71b22f9d2e9320d7bdb73acea7-Abstract-Datasets_and_Benchmarks_Track.html) | authors | Table 3 thresholds, protocol text |
 
-**Fetched after the verdict, same camera, same pin and licence:** the 1, 2 and 4 seconds before each decision on 25 July
-(12.8 GB, `data/manifests/burst.csv`), used on development hours only; and one frame a minute from 23, 24 and 26 July
-(3.0 GB, `data/manifests/days.csv`), unlabelled and not yet used by any model.
+**Fetched after the verdict, same camera, same pin and licence, used by the second attempt only:**
+- the 1, 2 and 4 seconds before each decision on 25 July (12.8 GB, `data/manifests/burst.csv`);
+- twelve days without labels, 22 July to 3 August except 25 July: three of them at one frame a minute, nine at one frame every
+  three minutes (6.1 GB, `data/manifests/days.csv`). Training uses one frame every three minutes from all twelve;
+- about 3 GB of full-resolution pictures from the same camera, for the trial with labels by a large vision model (Claude Opus 5.6).
+  Only the cut-outs shown to it were kept, on the laptop.
 
 **Not used:** cow gallery, pre-cropped boxes, authors' vision weights, ankle data, and the imagery of other cameras. Their
 labels and published predictions are read only by the paper reproduction, and their boxes are counted in `docs/AUDIT.md`.

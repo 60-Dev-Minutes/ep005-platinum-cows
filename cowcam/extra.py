@@ -15,6 +15,11 @@ def gpu_hours():
     idle = sum(x - np.median(n) for x in n if x > 3 * np.median(n)) if n else 0; return t / 3600, idle / 3600
 
 
+def second_hours():
+    """The part of the GPU ledger that went into the second attempt."""
+    g = RUNS / "gpu_ledger.jsonl"; return sum(r["seconds"] for r in map(json.loads, g.open()) if r["job"].startswith("v2")) / 3600 if g.exists() else 0
+
+
 def write():
     L = ["## After the verdict (exploratory and diagnostic; none of this can change the tier)", ""]
     j = lambda n: json.loads((REPORTS / n).read_text()) if (REPORTS / n).exists() else None
@@ -57,6 +62,6 @@ def write():
         L += ["**How often to look before deciding,** validation hours, five folds, two seeds, history from the same camera's 1 Hz archive:", "", "| Frames before each decision | Macro F1 | Walking | Licking |", "|---|---|---|---|", *[f"| {n[0].upper() + n[1:]} | {v['macro_f1']:.3f} | {v['class_f1']['walking']:.2f} | {v['class_f1']['licking']:.2f} |" for n, v in r.items()], ""]
     if (v := j("speed.json")):
         L += [f"**Speed.** {v['detect_ms'] + v['name_and_behaviour_ms']:.0f} ms per frame at the median, {v['p95_total_ms']:.0f} ms at the 95th percentile, for about {v['boxes_per_frame']:.0f} boxes, against one frame every 15 seconds. {v['weights_mb']:.0f} MB of weights, {v['gpu_memory_gb']:.1f} GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.", ""]
-    t, idle = gpu_hours()
-    if t: L += [f"**Compute.** {t - idle:.1f} accelerator-hours used of a 24-hour budget" + (f" (the ledger shows {t:.1f}; {idle:.1f} h of that is a pause with the clock still running)" if idle > .1 else "") + ". Apple M4 Max GPU, no cloud.", ""]
+    t, idle = gpu_hours(); s = second_hours()
+    if t: L += [f"**Compute.** {t - idle:.1f} accelerator-hours used of a 24-hour budget" + (f": {t - idle - s:.1f} for this result and the checks on it, {s:.1f} for the second attempt" if s else "") + (f" (the ledger shows {t:.1f}; {idle:.1f} h of that is a pause with the clock still running)" if idle > .1 else "") + ". Apple M4 Max GPU, no cloud.", ""]
     (REPORTS / "extra.md").write_text("\n".join(L) + "\n")

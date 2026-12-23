@@ -1,0 +1,39 @@
+{
+ "note": "First run's networks and behaviour model, one barn, one day, one camera. Every judged hour was unseen by the models that judged it. Quick checks made for the write-up; they decide nothing and are not official results.",
+ "footage": {
+  "2": {
+   "labelled_hours": 8.4,
+   "pictures": 2016,
+   "runs": 20,
+   "mean_score": 0.6313,
+   "lowest": 0.5813,
+   "highest": 0.6848,
+   "runs_above_silver": 8
+  },
+  "3": {
+   "labelled_hours": 12.6,
+   "pictures": 3036,
+   "runs": 10,
+   "mean_score": 0.6839,
+   "lowest": 0.6416,
+   "highest": 0.7389,
+   "runs_above_silver": 10
+  }
+ },
+ "naming_by_number_of_cows": {
+  "2": 0.9646,
+  "4": 0.9291,
+  "8": 0.8906,
+  "12": 0.8672,
+  "16": 0.8475
+ },
+ "naming_one_network_by_segments_learned": {
+  "2": 0.7831,
+  "3": 0.8413
+ },
+ "labelling_effort": {
+  "source": "MmCows paper, checklist item 5c: US$6,991.50 at US$15 an hour for one day, four cameras",
+  "hours_total": 466,
+  "hours_one_camera_estimate": 177
+ }
+}

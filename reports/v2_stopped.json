@@ -1,0 +1,103 @@
+{
+ "note": "Second attempt, exploratory. Stopped on 23 December 2026 at the project owner's request, before its recipe was frozen. Everything here is from fold 1's practice hours: four segments, each answered by models that learned from the other three. The same hours guided the design, so these scores flatter it. No model of this attempt has read its fold's own test hours. None of this is a result.",
+ "networks_trained": {
+  "transformer": 5,
+  "new_convnext": 4,
+  "new_convnext_with_labels_by_eye": 4
+ },
+ "networks_left": {
+  "system": 21,
+  "control_without_unlabelled_days": 4
+ },
+ "practice": {
+  "note": "macro F1, mean of three naming settings, one seed",
+  "scores": {
+   "first run's networks": {
+    "f1": 0.6741,
+    "by_segment": {
+     "1": 0.665,
+     "2": 0.6822,
+     "3": 0.6907,
+     "4": 0.6586
+    }
+   },
+   "with the transformer": {
+    "f1": 0.6764,
+    "by_segment": {
+     "1": 0.6686,
+     "2": 0.6654,
+     "3": 0.7041,
+     "4": 0.6673
+    }
+   },
+   "with the new ConvNeXt": {
+    "f1": 0.7039,
+    "by_segment": {
+     "1": 0.6763,
+     "2": 0.7314,
+     "3": 0.7384,
+     "4": 0.6696
+    }
+   },
+   "both new kinds, without the first run's": {
+    "f1": 0.6982,
+    "by_segment": {
+     "1": 0.6673,
+     "2": 0.7125,
+     "3": 0.7364,
+     "4": 0.6766
+    }
+   },
+   "all three kinds": {
+    "f1": 0.7001,
+    "by_segment": {
+     "1": 0.668,
+     "2": 0.7135,
+     "3": 0.7391,
+     "4": 0.6797
+    }
+   }
+  },
+  "new_convnext_added": {
+   "gain": 0.0353,
+   "interval": [
+    0.0139,
+    0.0494
+   ],
+   "note": "one naming setting; paired bootstrap over 30-minute blocks"
+  }
+ },
+ "labels_by_eye": {
+  "rule": "written before training: the labels stay only if single pictures and the whole system both get better",
+  "single_pictures": {
+   "note": "average precision for licking at the mineral corner",
+   "without": 0.8288,
+   "with_labels": 0.8522
+  },
+  "whole_system": {
+   "note": "mean of nine paired runs",
+   "without": 0.7007,
+   "with_labels": 0.6796,
+   "runs_that_got_worse": 9
+  },
+  "with_first_runs_networks": {
+   "note": "mean of three naming settings and three seeds; paired bootstrap over 30-minute blocks",
+   "without": 0.7039,
+   "with_labels": 0.6846,
+   "change": -0.0194,
+   "interval": [
+    -0.0349,
+    0.0002
+   ],
+   "licking": [
+    0.4283,
+    0.3343
+   ]
+  },
+  "decision": "left out"
+ },
+ "not_known": [
+  "whether the gain holds on the other four folds",
+  "how much of it comes from the unlabelled days: the new ConvNeXt also learned from every labelled second, saw motion and looked at each box twice, and the control without those days was not trained"
+ ]
+}

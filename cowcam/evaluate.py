@@ -50,11 +50,11 @@ def roster(pred):
     T["cam_obs"] = np.where(T.source == "observed", T.cam, 0); return T
 
 
-def identity(T, profile="budget1080"):
+def identity(T, profile="budget1080", files=None):
     """Boxes from human labels are used here to grade detection and identity, never to score behaviour."""
     from .crops import label_boxes
     from .associate import iou
-    V = label_boxes(T[T.visible][["t", "cow", "x", "y_", "w", "h", "visible", "fold", "y"]], profile); det = pd.concat([pd.read_parquet(p) for p in sorted((RUNS / "oof" / profile).glob("det_*.parquet"))])
+    V = label_boxes(T[T.visible][["t", "cow", "x", "y_", "w", "h", "visible", "fold", "y"]], profile); det = pd.concat([pd.read_parquet(p) for p in files or sorted((RUNS / "oof" / profile).glob("det_*.parquet"))])
     det = {t: g[["x1", "y1", "x2", "y2"]].to_numpy() for t, g in det[det.conf >= .25].groupby("t")}; hit = np.zeros(len(V), bool); extra = 0
     for t, g in V.groupby("t"):
         if t in det:

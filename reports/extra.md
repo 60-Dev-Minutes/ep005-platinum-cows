@@ -51,5 +51,5 @@ The trees lead by only 0.01 to 0.02. With settings chosen per fold on these same
 
 **Speed.** 50 ms per frame at the median, 77 ms at the 95th percentile, for about 16 boxes, against one frame every 15 seconds. 76 MB of weights, 1.3 GB of GPU memory. Measured on an Apple M4 Max while other jobs ran, not on a farm device.
 
-**Compute.** 10.6 accelerator-hours used of a 24-hour budget (the ledger shows 13.6; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
+**Compute.** 17.0 accelerator-hours used of a 24-hour budget: 10.6 for this result and the checks on it, 6.4 for the second attempt (the ledger shows 20.1; 3.1 h of that is a pause with the clock still running). Apple M4 Max GPU, no cloud.
 

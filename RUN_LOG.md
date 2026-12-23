@@ -120,3 +120,59 @@ rule; the first freeze-frame rule was dropped because it selected for mistakes. 
 - *Data pictures* are in `docs/AUDIT.md`, the full list of ideas in `docs/EXPERIMENTS.md`, picture quality in `reports/picture_quality.json`.
 - *Still not done:* retraining on degraded pictures, and the optional multi-day replay.
 - Correction: the low-light setting leaves about a quarter of the brightness, not a third as first written.
+
+### 23 December: second attempt (exploratory, stopped before its test)
+
+The project owner approved training on the unlabelled days, knowing it would be a separate second attempt and that Silver stays the
+official result. Its rules are in `PROTOCOL.md`. Everything here used hours that are not the fold's own test hours.
+
+**08:30 to 10:25 Choosing the design.** Every idea is in `docs/EXPERIMENTS.md`. Kept: every labelled second, motion, unlabelled days,
+a small vision transformer, two looks per box, freer naming, and a small recurrent network beside the trees. Dropped: averaging several
+crops or several seconds, remembering vanished boxes, looking at the other cows, softer labels, nine changes to the trees, carrying the
+last answer forward.
+- *Data:* nine more unlabelled days at one frame every three minutes (3.1 GB; 32.1 GB in total). The camera did not move on any of the
+  twelve days.
+- *Where the score is lost:* perfect answers for cows in view would lift 0.698 to 0.939; for cows out of view, only to 0.761.
+- *Machine:* too many tests at once drove the laptop into swap at one point. They were stopped and rerun two at a time.
+
+**10:25 Final training starts.** The transformer trained on twelve days instead of three, and for longer, names 85.5% of sightings on
+segment 4, against 80.8% for the trial version and 83.3% for the first run's four networks together.
+- *Blindfold turned round.* It used to hide a list of files. That list missed two that hold labels: the second attempt's training
+  tables, and a diagnostic written after the first run's test. No test has read either. Now nothing under `data/` or `runs/` opens
+  except what a fold needs. Trying all 158,045 files opened exactly the 27,371 listed.
+- *Rehearsal* of the blind pass on a segment the fold may learn from: same boxes, names and features as the training side.
+- *Second round of self-training:* the ConvNeXt learns the unlabelled days from labels corrected by the transformer of the same segments.
+
+**12:04 Paused at the project owner's request: the battery was at 7%.** The laptop was on a 65 W charger, and training draws more than that. One
+network was stopped a third of the way through and started again later; its 16 minutes stay on the GPU ledger.
+
+**13:00 to 15:43 Could a large vision model label the twelve unlabelled days?** The project owner's idea. Claude Opus 5.6 was tested blind
+against people's labels on fold 1's non-test hours. It read those pictures as a cloud service, not on the laptop.
+- *One picture per cow, 303 cows:* its labels added nothing to our networks. Part of that was our mistake: the guide marked an orange
+  tub as the far mineral block. The paper's pen map puts the block outside the pen, past the end of the feed barrier.
+- *Five moments per cow, 168 other cows, corrected guide, pass mark written down first (+0.03 AUC):* near trough +0.066, far trough
+  +0.029, mineral corner +0.033.
+- *Scored too early once:* the labeller for the far places had not handed in yet. It then changed nine labels, still blind, and the
+  mineral corner went from +0.012 to +0.033. The final answers count, but it is a narrow pass.
+- *The job:* 750 unsure cows at the mineral corner, with 41 people-labelled ones hidden among them. Of the hidden cows it found 81% of
+  the licking ones, with 24% false alarms. Eight of the 750 boxes held no cow (people, machines, empty posts).
+- *A fault found by rehearsing:* with the home folder closed, the detector library stopped at the project's Git folder. The test pass
+  would have failed. It may now read the current commit's name and nothing else there, and can write only into its own results folder.
+
+**15:12 to 18:14 First networks finished, two answers.** Four networks of each new kind for fold 1, and one more transformer.
+- *Labels by the vision model: out.* The rule, written before training, asked for better single pictures and a better whole system.
+  Single pictures improved: average precision for licking 0.829 to 0.852 (95% interval of the gain -0.006 to +0.070). The whole system
+  got worse in all nine paired runs, 0.701 to 0.680 on average. With only the first run's networks beside it, 0.704 to 0.685 (-0.035 to
+  +0.000). Most of the loss is licking (0.43 to 0.33) and drinking (0.67 to 0.63).
+- *The new ConvNeXt: promising.* Averaged with the first run's networks it scores 0.704 on fold 1's practice hours, against 0.674
+  without it, and higher on all four segments. The transformer added almost nothing. Both learned from the unlabelled days, so this
+  does not show that unlabelled footage helps. A control without it was planned and not trained.
+- *Tried and dropped:* letting pictures of a cow that has not moved count less towards her name. Long mix-ups are nearly all cows lying
+  still, but naming went from 0.785 to 0.787 at best over five folds.
+
+**18:12 Training moved off the laptop at the project owner's request: it used too much of the machine.** The rest was packed for a
+Windows PC (`windows/`). Code changes for that: a file lock Windows has, half precision with loss scaling on NVIDIA cards, and saves
+that are all or nothing. On the laptop the same boxes give bit-identical readings before and after.
+
+**20:20 Stopped for good. The project owner chose to skip the remaining training.** The second attempt ends with 13 networks trained and
+25 not, no freeze, no test and no score. It used 6.4 GPU-hours, which makes 17.0 for the whole project. **Silver stands.**

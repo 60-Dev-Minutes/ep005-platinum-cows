@@ -1,0 +1,26 @@
+EP005: carry on the training on this PC
+=======================================
+
+YOU NEED
+- Windows 10 or 11 with the RTX 2070
+- About 30 GB free on the C: drive
+- NVIDIA driver 580 or newer: https://www.nvidia.com/drivers
+- Internet for step 2 only (about 2.5 GB)
+
+STEPS
+1. Unzip this package to C:\ep005
+   Not to Desktop, Documents or OneDrive: the footage must not be uploaded anywhere.
+2. Open C:\ep005 and double-click 1_setup.bat. Wait for "Ready".
+   It also checks that this PC gets the same answers as the Mac, and says how long the job will take.
+3. Double-click 2_train.bat. Leave the PC on and plugged in. It shows what is done and how long is left.
+   Need the PC in between? Close the window. Start 2_train.bat again later and it carries on.
+4. When it says "Finished", copy ep005-results.zip from C:\ep005 to the home folder of your Mac.
+   Then tell Claude it is there. The final test runs on the Mac and takes about an hour.
+
+IF SOMETHING GOES WRONG
+- Windows shows a blue warning: choose "More info", then "Run anyway".
+- "Not ready yet" or "failed twice": the lines above it say why. Copy windows\log.txt to the Mac and show Claude.
+- To get a zip of what is finished so far, open a command window in C:\ep005 and type: 2_train.bat pack
+
+To remove everything later, delete the C:\ep005 folder. Nothing was installed anywhere else.
+The footage is from the MmCows dataset (CC BY-NC-SA 4.0): for non-commercial use, and please don't share this package.

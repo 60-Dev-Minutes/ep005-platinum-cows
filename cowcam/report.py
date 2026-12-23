@@ -37,12 +37,19 @@ def closing(m):
     B, C, S = m["B_all16"]["class_f1"], m["C_camera"]["class_f1"], m["C_sensor"]["class_f1"]; a = sorted(CLASSES, key=lambda c: B[c]); g = sorted(CLASSES, key=lambda c: C[c] - S[c]); w = g[-1]; low = lambda c: NICE[c].lower().replace(",", "")
     L = ["## Where the score is lost", "", f"- **All 16 cows.** {NICE[a[0]]} costs the most, {(1-B[a[0]])/7:.3f} of the average, then {low(a[1])} ({(1-B[a[1]])/7:.3f}) and {low(a[2])} ({(1-B[a[2]])/7:.3f}).",
          f"- **Against the collar sensor, same ten cows.** {NICE[g[0]]} is the biggest deficit, {(S[g[0]]-C[g[0]])/7:.3f} of the average." + (f" The camera wins back {(C[w]-S[w])/7:.3f} on {low(w)}." if C[w] > S[w] else ""), ""]
-    f = REPORTS / "v2_development.json"
-    if f.exists():
+    f, r2 = REPORTS / "v2_development.json", REPORTS / "v2_result.json"
+    if r2.exists():
+        r = json.loads(r2.read_text()); d, ci, cs = r["deltas"], r["B_vs_v1"]["delta_ci"], r["C_vs_sensor"]["30"]["delta_ci"]
+        L += ["## Second attempt (exploratory, cannot change the level)", "", f"Trained on more footage: every labelled second, twelve unlabelled days from the same camera, and a few seconds of motion. All 16 cows **{r['B']['macro_f1']:.4f}** ({d['B_vs_v1']:+.4f} against the first run, 95% interval {ci[0]:+.3f} to {ci[1]:+.3f}). Same ten cows: camera **{r['C_camera']['macro_f1']:.4f}**, collar {r['C_sensor']['macro_f1']:.4f}, difference {d['C_vs_sensor']:+.4f} ({cs[0]:+.3f} to {cs[1]:+.3f}). Details: [`docs/SECOND_ATTEMPT.md`](../docs/SECOND_ATTEMPT.md).", "",
+              "## Next experiment", "", "Label a few hours of another day from the same camera. This day's hours have now been tested twice, so only new labels can give a clean number. They would also add examples of walking, licking and drinking, the behaviours that cost the most.", ""]
+    elif f.exists():
         d = json.loads(f.read_text()); q, t = d.get("motion"), d.get("training_footage"); L += ["## Next experiment", "", "Train on other days from the same camera. The dataset holds 14 more days of camera 1 that nobody labelled."]
         if t: L.append(f"On validation hours, networks trained on three segments instead of two name {t['three segments']['identity']:.0%} of cows correctly instead of {t['two segments']['identity']:.0%}, so more footage is the clearest lead.")
         if (h := d.get("self_labels")): L.append(f"The model would have to label those days itself. On validation hours its surest labels are right {h['single_frame']['right']:.0%} of the time and cover {h['single_frame']['cows_covered']:.0%} of cows, so a gain is plausible but not certain.")
         if q: L.append(f"Adding a few seconds of motion before each decision was also tried on validation hours: {q['v1']:.3f} to {q['with_motion']:.3f}. Useful, mostly for walking, but not enough for Gold on its own. It has not been run on the test hours.")
+        if (g := REPORTS / "v2_stopped.json").exists():
+            s = json.loads(g.read_text())["practice"]["scores"]; a, b = s["first run's networks"]["f1"], s["with the new ConvNeXt"]["f1"]
+            L += ["", f"A second attempt along these lines was started on 23 December 2026 and stopped before its final test. On one fold's practice hours it went from {a:.3f} to {b:.3f}. It has no result; what it tried is in [`docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md)."]
         L.append("")
     if not m["verdict"]["paired_win"]: L += ["## What this lets us replace today", "", f"No collar yet. On the same ten cows the collar method scores {m['C_sensor']['macro_f1']:.3f} and the camera {m['C_camera']['macro_f1']:.3f}. What the camera adds is an answer for the six cows that wear no tag" + (f", and far better detection of {low(w)} ({C[w]:.2f} against {S[w]:.2f})." if C[w] > S[w] else "."), ""]
     return L

@@ -74,4 +74,44 @@ precondition blocks the award.
   Added: herd context features, nearest-neighbour distance, the four-network average option.
 
 ## Amendments after freezing
-None so far. Any later change is listed here with its reason and labelled exploratory.
+None. The rules above and the result they gave stand as they were.
+
+## Second attempt, 23 December 2026: exploratory, stopped before its test
+
+**Status.** Designed after the first run's test scores were known, so it could never have changed the first run's level. The project owner
+stopped it before its recipe was frozen. None of its models has read its fold's own test hours, so it has no score. Its rules stay here
+in case it is picked up again. Whoever does that commits any change to them before the test.
+
+**What stays the same.** Camera 1 only, the same budget pictures, decision times, roster, scorer, one answer per cow and time, and no future
+frames. The first run's frozen files and results are untouched.
+
+**What changes.**
+
+| Part | First run | Second attempt |
+|---|---|---|
+| Footage each fold learns from | Three segments; one more to pick settings | All four non-test segments, as the collar method has always had |
+| Pictures | One every 15 s | Also the seconds 1, 2 and 4 s earlier, each with its own human label |
+| Motion | None | Grey change over the last 1, 2 and 4 s as extra network input; optical flow for the behaviour model |
+| Unlabelled days | None | Twelve other days from the same camera, one frame every three minutes, labelled by networks trained inside the same segments |
+| Networks | One kind | The first run's networks, and up to two new kinds: a small vision transformer, and a ConvNeXt that learns the unlabelled days after the transformer of the same segments has corrected their labels |
+| Looks per box (new kinds) | One | Two: a tight still crop for the name; picture and motion, with the surroundings visible, for the behaviour |
+| Behaviour over time | Boosted trees, one member picked per fold | The whole tree family and a small recurrent network, combined with equal weight |
+
+**Fold rules.**
+- For each of a fold's four segments, boxes, names and behaviours come from models trained on nothing outside the other three. The
+  behaviour model learns from those answers. For the test segment, the new networks and the behaviour model come from all four.
+- Every fold picks two things automatically on its own four segments: which networks are averaged, then how freely a box may be given a
+  name (nine settings). The rule is the best macro F1 on segments held out in turn.
+- The longest guess for a cow out of sight is fixed at 90 minutes, the first run's most common choice.
+- Extra seconds, unlabelled pictures and the behaviour model's training rows stay at least 120 s away from both ends of every segment.
+  The reused first-run models have no such gap for single pictures.
+- Nine of the twelve unlabelled days come after 25 July. They carry no human labels, but a live system could not have had them that day.
+
+**Blind inference.** Stricter than in the first run: during the test pass the home folder, `/tmp` and everything under `data/` and `runs/`
+stay closed, except the project's code, the camera's own pictures and the files that fold needs. The pass is rehearsed first on a
+segment the fold may learn from.
+
+**Known optimism.** The design was judged on non-test hours, but folds rotate, so each of those hours is a test hour in some other fold.
+A result on this day could be slightly flattered by that. A clean number needs new labelled footage.
+
+**The test.** Once, after `configs/frozen_v2.json` exists and is committed, and reported whether it helps or not.

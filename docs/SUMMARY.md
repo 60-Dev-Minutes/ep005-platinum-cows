@@ -49,6 +49,7 @@ The published scores come from the MmCows paper under its own test rules, and it
 - **Its confidence is roughly honest.** For cows it has identified it claims 88% and is right 86% of the time.
 - **Simple tricks do not get there.** Guessing from where a cow stands scores 0.266. Single frames with no memory score 0.679.
 - **Other designs did no better** on development hours: matching cows to example photos, generic image features, a transition model and a small recurrent network. All are in [`docs/EXPERIMENTS.md`](EXPERIMENTS.md).
+- **It needs a lot of labelled footage.** Trained on 8.4 labelled hours, the average score is 0.631 and 8 of 20 runs beat the Silver line. With 12.6 hours it is 0.684 and 10 of 10 do (`scripts/how_much_data.py`).
 - **It is fast enough.** About 50 ms per frame on an M4 Max laptop, with a frame due every 15 seconds.
 
 ## Where it falls short
@@ -63,10 +64,19 @@ The published scores come from the MmCows paper under its own test rules, and it
 - **A few seconds of motion** before each decision: 0.695 to 0.704 on validation hours. A small gain, mostly in walking. Gold needs about 5 times as much.
 - **More footage** is the clearest lead. Networks trained on three segments instead of two name 84% of cows correctly instead of 78%. The dataset has 14 more days from this camera, all unlabelled; labels the model makes for itself are right 92% of the time on the 63% of cows it is surest about.
 
+## Second attempt: started, then stopped
+
+After the result, training began on a second version with more footage: every labelled second, twelve days nobody had labelled, and a few seconds of motion before each decision. It was stopped on 23 December 2026, before its final test. **It has no result, and the level stays Silver.**
+
+- In practice, on one fold of five, the score rose from 0.674 to 0.704. Those hours also guided the design, so new footage would probably show less.
+- An AI model (Claude) labelled 750 cow sightings from the twelve days. Training on them did not help: 0.704 without them, 0.685 with them. They were left out.
+
+What was tried: [`docs/EXPERIMENTS.md`](EXPERIMENTS.md).
+
 ## What it used
 
-- 11 hours of GPU time on one Mac, out of a budget of 24. No cloud and no paid services.
-- 29 GB downloaded, out of a budget of 60.
+- 17.0 hours of GPU time on one Mac, out of a budget of 24: 10.6 for Silver and the checks on it, 6.4 for the second attempt. No cloud training.
+- 35 GB downloaded, out of a budget of 60.
 - Human time: about 20 minutes, as reported by the project owner on 22 December 2026.
 
 Full numbers: [`reports/VERDICT.md`](../reports/VERDICT.md). Everything tried: [`docs/EXPERIMENTS.md`](EXPERIMENTS.md). What the data looks like: [`docs/AUDIT.md`](AUDIT.md). Rules: [`PROTOCOL.md`](../PROTOCOL.md). Log: [`RUN_LOG.md`](../RUN_LOG.md).
