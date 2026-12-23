@@ -66,3 +66,10 @@ def test_transition_model_is_causal():
     r = np.random.default_rng(0); n = 60; k = _key([15 * i for i in range(n)], [1] * n); k["visible"] = r.random(len(k)) < .7; cols = np.array(["p_" + b for b in ("walk", "stand", "fup", "fdn", "lick", "drink", "lie")]); X = r.dirichlet(np.ones(7), len(k)); X[~k.visible.to_numpy()] = np.nan; y = r.integers(1, 8, len(k))
     z = dict(cols=cols, Xt=X, yt=y, use=np.ones(len(k), bool), Xv=X.copy()); a = _transition(z, k, k)[1]; z["Xv"] = X.copy(); z["Xv"][16 * 40:] = np.roll(X[16 * 40:], 3, 1); b = _transition(z, k, k)[1]
     assert np.allclose(a[:16 * 40], b[:16 * 40]) and not np.allclose(a[16 * 40:], b[16 * 40:]) and np.allclose(a.sum(1), 1)
+
+
+def test_the_published_number_of_settings_is_the_number_tried():
+    from cowcam import behave, final
+    n = (len(final.MODELS) + 1) * len(final.ENSEMBLES) * len(behave.TIMEOUTS)
+    assert f"{len(final.ASSOC)} naming settings and {n} behaviour settings" in (ROOT / "docs/EXPERIMENTS.md").read_text()
+    d = pd.read_csv(ROOT / "reports/parameter_search.csv"); assert d.groupby("fold").size().tolist() == [n] * 5

@@ -63,6 +63,7 @@ def second(j, d8):
 
 
 def write():
+    from . import behave, final
     j = lambda n: json.loads((REPORTS / n).read_text()) if (REPORTS / n).exists() else None; m, v, c, z, nat, st, pil, sc, cal = (j(n) for n in ("metrics.json", "v2_development.json", "comparisons.json", "../configs/frozen.json", "native_control.json", "stress.json", "pilot.json", "shortcut_test.json", "calibration.json")); d8 = lambda n: f"`{n}` {sha(REPORTS / n)[:8]}"
     A, B = [], []; add = lambda L, *r: L.append("| " + " | ".join(r) + " |")
     log = "`RUN_LOG.md`"
@@ -90,12 +91,17 @@ def write():
         F2, F3, n = hm["footage"]["2"], hm["footage"]["3"], hm["naming_by_number_of_cows"]; s = d8("how_much_data.json")
         add(B, "Less labelled footage", "How much labelling does Silver need?", f"{F2['labelled_hours']} hours: {F2['mean_score']:.3f} on average, {F2['runs_above_silver']} of {F2['runs']} runs above Silver. {F3['labelled_hours']} hours: {F3['mean_score']:.3f}, {F3['runs_above_silver']} of {F3['runs']}", "About 12 hours, for this barn and camera. Judged on all five parts of the day, after the verdict", s)
         add(B, "Fewer cows to tell apart", "How does naming hold up as a herd grows?", "Cow-times named right: " + ", ".join(f"{v:.0%} with {k}" for k, v in n.items()) + " cows", "Naming gets harder as cows are added. Sixteen is the most this data allows. Judged on all five parts of the day, after the verdict", s)
-    H = hours(); sel = []
+    if (ps := j("parameter_search.json")):
+        s = d8("parameter_search.json"); D = [v["mean"] for v in ps["ladder"].values()]; one, four = list(ps["ladder"].values())[2:]; N = ps["naming_f1"]; a, b, _, d = N["steps"].values()
+        add(B, "What each part was worth", "The early figures came from one fold", f"With one setting in every fold: single frames {D[0]:.3f}, plus guesses for cows out of sight {D[1]:.3f}, plus memory of recent frames {D[2]:.3f}, plus four networks {D[3]:.3f}", f"Guessing and memory held up. **The four-network gain did not:** {four['per_fold']['1'] - one['per_fold']['1']:+.3f} on fold 1, {D[3] - D[2]:+.3f} over five", s)
+        add(B, "Cow naming without memory", "Is the naming filter worth its complexity?", f"Naming F1 {a['identity_f1']:.3f} frame by frame, {b['identity_f1']:.3f} with one box per cow, {d['identity_f1']:.3f} with the whole filter. Names that change between sightings up to a minute apart: {a['name_changes']:,}, {b['name_changes']:,} and {d['name_changes']:,}", "It keeps names steady far more than it corrects them", s)
+        add(B, "A wider naming grid", "All five folds picked the highest value on offer for three of the settings", f"{N['wider_grid']['settings']} combinations that reach further: {N['wider_grid']['highest']:.3f} at best, against {N['one_setting_for_all_folds']['highest']:.3f}", "The grid was slightly too narrow", s)
+    H = hours(); sel = []; tried = (len(final.ASSOC), (len(final.MODELS) + 1) * len(final.ENSEMBLES) * len(behave.TIMEOUTS))      # + 1: single frames, no model
     for f in range(1, 6):
         q = RUNS / f"final/fold_{f}/selection.json"
         if q.exists(): r = json.loads(q.read_text()); b = r["chosen"]; sel.append(f"| {f} | {b['model']} | {'four networks' if b['ensemble'] == 'mean4' else 'one network'} | {b['timeout'] // 60} min | {b['macro_f1']:.3f} | {m['B_all16']['folds'][str(f)]['macro_f1']:.3f} | {z['selections'][str(f)][:12]} |")
     L = ["# Experiment ledger", "", "Every idea tried, including the ones that failed. Scores are macro F1 unless stated. Nothing here was tuned on test hours.", "",
-         "## Before the freeze (fold 1 only)", "", "| Idea | Why | What happened | Decision | Source |", "|---|---|---|---|---|", *A, "", f"## The frozen run (recipe {z['hash'][:12]})" if z else "", "", "Each fold tried 32 naming settings and 128 behaviour settings on its own validation hours, by one automatic rule. The test hours were then scored once.", "",
+         "## Before the freeze (fold 1 only)", "", "| Idea | Why | What happened | Decision | Source |", "|---|---|---|---|---|", *A, "", f"## The frozen run (recipe {z['hash'][:12]})" if z else "", "", f"Each fold tried {tried[0]} naming settings and {tried[1]} behaviour settings on its own validation hours, by one automatic rule. All the behaviour settings and their scores are in [`reports/parameter_search.csv`](../reports/parameter_search.csv). The test hours were then scored once.", "",
          "| Fold | Behaviour model | Pictures read by | Longest guess | Validation | Test | Selection hash |", "|---|---|---|---|---|---|---|", *sel, "", "Validation scores are flattering because the setting was picked on them. The test column is the result.", "",
          "## After the verdict (cannot change it)", "", "Validation hours over five folds unless stated.", "", "| Idea | Why | What happened | Reading | Source and hash |", "|---|---|---|---|---|", *B, "",
          "Picture stress tests, calibration, speed and the hardware shortcut test are in [`reports/VERDICT.md`](../reports/VERDICT.md).", ""]

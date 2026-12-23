@@ -1,0 +1,153 @@
+{
+ "note": "practice hours only, averaged over five folds; the ladder uses one fixed setting in every fold; naming replayed after the verdict, which it cannot change",
+ "tried_per_fold": {
+  "naming": 32,
+  "behaviour": 96
+ },
+ "ladder": {
+  "single frames, one network, silent about cows out of sight": {
+   "mean": 0.6151077274293044,
+   "per_fold": {
+    "1": 0.5905922426277616,
+    "2": 0.6698945879455925,
+    "3": 0.5516293544264406,
+    "4": 0.6483564655714941,
+    "5": 0.6150659865752337
+   }
+  },
+  "and guesses for up to 90 minutes": {
+   "mean": 0.663510483888021,
+   "per_fold": {
+    "1": 0.6317389597190891,
+    "2": 0.7256743460415027,
+    "3": 0.5994970425927366,
+    "4": 0.702936007732012,
+    "5": 0.6577060633547649
+   }
+  },
+  "and memory of recent frames": {
+   "mean": 0.6827835083200401,
+   "per_fold": {
+    "1": 0.6555726194492019,
+    "2": 0.7352726884813702,
+    "3": 0.6391297158218588,
+    "4": 0.7073893325377373,
+    "5": 0.6765531853100321
+   }
+  },
+  "and four networks averaged": {
+   "mean": 0.6829240137159489,
+   "per_fold": {
+    "1": 0.6764236333821053,
+    "2": 0.6972315549609844,
+    "3": 0.6478487339568132,
+    "4": 0.7165829346683826,
+    "5": 0.676533211611459
+   }
+  }
+ },
+ "chosen_per_fold": {
+  "mean": 0.701118710682519,
+  "per_fold": {
+   "1": 0.6765723547838647,
+   "2": 0.7498927435372893,
+   "3": 0.6503346869136388,
+   "4": 0.7396460210924253,
+   "5": 0.6891477470853767
+  }
+ },
+ "four_networks_minus_one": {
+  "lgbm_p15": -0.001325397407148876,
+  "lgbm_p3": 0.00014050539590881872,
+  "lgbm_p5": 0.0017393214883654196,
+  "lgbm_p3_l31": 0.001648429271032259,
+  "lgbm_p3_nolag": -0.0020192175710311844
+ },
+ "naming_chosen": {
+  "1": {
+   "alpha": 0.8,
+   "lam": 1.0,
+   "tau": 0.35,
+   "conf": 0.4,
+   "eps": 0.03,
+   "beta": 0.0
+  },
+  "2": {
+   "alpha": 0.8,
+   "lam": 0.5,
+   "tau": 0.35,
+   "conf": 0.4,
+   "eps": 0.03,
+   "beta": 0.0
+  },
+  "3": {
+   "alpha": 0.8,
+   "lam": 0.5,
+   "tau": 0.35,
+   "conf": 0.4,
+   "eps": 0.01,
+   "beta": 0.0
+  },
+  "4": {
+   "alpha": 0.8,
+   "lam": 1.0,
+   "tau": 0.35,
+   "conf": 0.4,
+   "eps": 0.03,
+   "beta": 0.0
+  },
+  "5": {
+   "alpha": 0.8,
+   "lam": 0.5,
+   "tau": 0.35,
+   "conf": 0.4,
+   "eps": 0.03,
+   "beta": 0.0
+  }
+ },
+ "naming_f1": {
+  "steps": {
+   "each frame alone, likeliest cow per box": {
+    "identity_f1": 0.8283327715723171,
+    "name_changes": 1667
+   },
+   "each frame alone, one box per cow": {
+    "identity_f1": 0.8324113405609526,
+    "name_changes": 1376
+   },
+   "and names carried along overlapping boxes": {
+    "identity_f1": 0.836802137050112,
+    "name_changes": 953
+   },
+   "and distance from her last box": {
+    "identity_f1": 0.8370227173497196,
+    "name_changes": 911
+   }
+  },
+  "one_setting_for_all_folds": {
+   "lowest": 0.8192127873243266,
+   "median": 0.8310146510782126,
+   "highest": 0.8370227173497196,
+   "best": {
+    "alpha": 0.8,
+    "lam": 0.5,
+    "tau": 0.35,
+    "conf": 0.4,
+    "eps": 0.03,
+    "beta": 0.0
+   }
+  },
+  "best_per_fold": 0.8378227291346632,
+  "wider_grid": {
+   "settings": 54,
+   "highest": 0.8420455634735712,
+   "best": {
+    "alpha": 1.0,
+    "lam": 1.0,
+    "tau": 0.65,
+    "conf": 0.4,
+    "eps": 0.03
+   }
+  }
+ }
+}

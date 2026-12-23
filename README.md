@@ -40,6 +40,7 @@ python3 -m venv .bootstrap && .bootstrap/bin/pip install uv
 
 Outside the main command:
 - `python scripts/independent_score.py` recomputes the headline scores without any `cowcam` code.
+- `python scripts/parameter_search.py` collects every setting each fold tried and what each part was worth. It needs the trained networks, not a GPU.
 - `python scripts/how_much_data.py footage` measures how much labelled footage Silver needs. After `all`, run `python -m cowcam.burst`
   (another 12.8 GB) and `python -m cowcam.v2 outputs first` before it.
 - `python -m cowcam.promo` renders the before-and-now video: a local cut with research footage and a shareable cut with drawn cows.

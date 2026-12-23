@@ -16,7 +16,7 @@ Every idea tried, including the ones that failed. Scores are macro F1 unless sta
 
 ## The frozen run (recipe aa9fe20c844e)
 
-Each fold tried 32 naming settings and 128 behaviour settings on its own validation hours, by one automatic rule. The test hours were then scored once.
+Each fold tried 32 naming settings and 96 behaviour settings on its own validation hours, by one automatic rule. All the behaviour settings and their scores are in [`reports/parameter_search.csv`](../reports/parameter_search.csv). The test hours were then scored once.
 
 | Fold | Behaviour model | Pictures read by | Longest guess | Validation | Test | Selection hash |
 |---|---|---|---|---|---|---|
@@ -45,6 +45,9 @@ Validation hours over five folds unless stated.
 | Full-resolution pictures | Is the cheap picture the limit? | Naming 0.832 against 0.831 | No. Budget pictures are enough. Test cow-times, after the verdict | `native_control.json` c12d3fd3 |
 | Less labelled footage | How much labelling does Silver need? | 8.4 hours: 0.631 on average, 8 of 20 runs above Silver. 12.6 hours: 0.684, 10 of 10 | About 12 hours, for this barn and camera. Judged on all five parts of the day, after the verdict | `how_much_data.json` 970abc70 |
 | Fewer cows to tell apart | How does naming hold up as a herd grows? | Cow-times named right: 96% with 2, 93% with 4, 89% with 8, 87% with 12, 85% with 16 cows | Naming gets harder as cows are added. Sixteen is the most this data allows. Judged on all five parts of the day, after the verdict | `how_much_data.json` 970abc70 |
+| What each part was worth | The early figures came from one fold | With one setting in every fold: single frames 0.615, plus guesses for cows out of sight 0.664, plus memory of recent frames 0.683, plus four networks 0.683 | Guessing and memory held up. **The four-network gain did not:** +0.021 on fold 1, +0.000 over five | `parameter_search.json` 704544b2 |
+| Cow naming without memory | Is the naming filter worth its complexity? | Naming F1 0.828 frame by frame, 0.832 with one box per cow, 0.837 with the whole filter. Names that change between sightings up to a minute apart: 1,667, 1,376 and 911 | It keeps names steady far more than it corrects them | `parameter_search.json` 704544b2 |
+| A wider naming grid | All five folds picked the highest value on offer for three of the settings | 54 combinations that reach further: 0.842 at best, against 0.837 | The grid was slightly too narrow | `parameter_search.json` 704544b2 |
 
 Picture stress tests, calibration, speed and the hardware shortcut test are in [`reports/VERDICT.md`](../reports/VERDICT.md).
 
