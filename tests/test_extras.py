@@ -3,9 +3,10 @@ import json, subprocess, sys
 import pandas as pd
 import pytest
 from cowcam import burst, digest, extra, selftrain
-from cowcam.common import REPORTS, ROOT, SYNTHETIC
+from cowcam.common import DATA, REPORTS, ROOT, RUNS, SYNTHETIC
 
 scored = pytest.mark.skipif(SYNTHETIC or not (REPORTS / "metrics.json").exists(), reason="needs a scored run")
+labelled = pytest.mark.skipif(not (DATA / "raw/visual_data").exists() or not (RUNS / "oof/budget1080").exists(), reason="needs the dataset's labels and this machine's predictions")
 
 
 def test_burst_reads_only_the_past():
@@ -40,6 +41,7 @@ def test_summary_and_video_numbers_come_from_the_result():
 
 
 @scored
+@labelled
 def test_a_second_scorer_agrees():
     r = subprocess.run([sys.executable, str(ROOT / "scripts/independent_score.py")], capture_output=True, text=True); assert "MATCHES metrics.json: True True True True" in r.stdout, r.stdout + r.stderr
 

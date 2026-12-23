@@ -2,7 +2,7 @@
 import json, re, threading
 import pytest
 from cowcam import demo
-from cowcam.common import REPORTS, SYNTHETIC
+from cowcam.common import DATA, REPORTS, RUNS, SYNTHETIC
 
 pw = pytest.importorskip("playwright.sync_api")
 N = ["No answer", "Walking", "Standing", "Feeding, head up", "Feeding, head down", "Licking", "Drinking", "Lying"]
@@ -11,6 +11,7 @@ N = ["No answer", "Walking", "Standing", "Feeding, head up", "Feeding, head down
 @pytest.fixture(scope="module")
 def page():
     if SYNTHETIC or not (REPORTS / "metrics.json").exists() or "C_camera" not in json.loads((REPORTS / "metrics.json").read_text()): pytest.skip("needs a scored run")
+    if not (DATA / "raw/visual_data").exists() or not (RUNS / "oof/budget1080").exists(): pytest.skip("needs the dataset's labels and this machine's predictions")
     demo.export(); s = demo.serve(0, False); threading.Thread(target=s.serve_forever, daemon=True).start()
     with pw.sync_playwright() as p:
         try: b = p.chromium.launch(channel="chrome")
