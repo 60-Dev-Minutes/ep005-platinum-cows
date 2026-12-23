@@ -58,13 +58,16 @@ def naming(fold):
 
 
 def offsets(fold):
-    """Single frames again, with the additive offset per behaviour that the trees also get, fitted on the training segments only."""
+    """What the additive offset per behaviour does: for single frames (plain, with it), and for the fold's chosen model (with it, without)."""
+    import joblib
     from cowcam.stages import plan
     from cowcam.truth import dev
-    _, train, val, _ = plan(fold); assoc = json.loads((RUNS / f"final/fold_{fold}/selection.json").read_text())["assoc"]; seen = final.outputs(fold); prior = dict.fromkeys([*train, val]); Y = pd.concat([dev(fold, "train"), dev(fold, "val")])
+    _, train, val, _ = plan(fold); M = joblib.load(RUNS / f"final/fold_{fold}/model.joblib"); m = M["model"]; assoc = json.loads((RUNS / f"final/fold_{fold}/selection.json").read_text())["assoc"]; seen = final.outputs(fold); prior = dict.fromkeys([*train, val]); Y = pd.concat([dev(fold, "train"), dev(fold, "val")])
     kt, Xt, cols = final.build(seen, PROFILE, train, assoc, prior); kv, Xv, _ = final.build(seen, PROFILE, [val], assoc, prior); yt, use = final.rows_for_training(kt, Y); yv, _ = final.rows_for_training(kv, Y)
     at = [cols.index("p_" + n) for n in temporal.BEH]; single = lambda X: np.where(np.isnan(X[:, at]), np.eye(7)[6], X[:, at]); offset, _ = behave.fit_bias(single(Xt)[use], yt[use], kt.chunk.to_numpy()[use])
-    score = lambda P: float(behave.macro(yv[yv > 0], behave.decide(kv, P, 5400).p.to_numpy()[yv > 0])); return score(single(Xv)), score(np.exp(np.log(single(Xv) + 1e-9) + offset))
+    score = lambda P, limit=5400: float(behave.macro(yv[yv > 0], behave.decide(kv, P, limit).p.to_numpy()[yv > 0])); out = [score(single(Xv)), score(np.exp(np.log(single(Xv) + 1e-9) + offset))]
+    kc, Xc, _ = final.build(final.outputs(fold, ensemble=M["ensemble"]), PROFILE, [val], assoc, prior); assert kc.t.equals(kv.t)      # the chosen model may read four networks
+    kv = kc; out.append(score(m.proba(Xc), M["timeout"])); m.bias = np.zeros(7); return *out, score(m.proba(Xc), M["timeout"])
 
 
 def still_there():
@@ -84,6 +87,7 @@ def main():
     four = {m: five(m, 4, 90)["mean"] - five(m, 1, 90)["mean"] for m in final.MODELS}
     with ProcessPoolExecutor(5) as ex: a, b = ex.map(naming, folds()), ex.map(offsets, folds()); N, O = list(a), dict(zip(folds(), b))
     for f in folds(): assert abs(O[f][0] - S.loc["frame_only", 1, 90, f]) < 1e-9, f"fold {f}: single frames do not match the saved score"
+    for f, s in saved.items(): assert abs(O[f][2] - s["chosen"]["macro_f1"]) < 1e-9, f"fold {f}: the chosen model does not match the saved score"
     ladder = {"single frames, silent about cows out of sight": five("frame_only", 1, 0), "plus guesses for up to 90 minutes": five("frame_only", 1, 90),
               "plus an offset per behaviour": dict(mean=float(np.mean([v[1] for v in O.values()])), per_fold={f: v[1] for f, v in O.items()}),
               "boosted trees, no history features": five("lgbm_p3_nolag", 1, 90), "boosted trees, all features": five("lgbm_p3", 1, 90), "plus four networks averaged": five("lgbm_p3", 4, 90)}
@@ -91,7 +95,7 @@ def main():
     for f, row in zip(folds(), offered): assert abs(row.max() - saved[f]["assoc_ranking"][0]["f1"]) < 1e-9, f"fold {f}: the replay does not match the saved choice"
     out = dict(note="practice hours only, averaged over five folds; the ladder uses one fixed setting in every fold; naming replayed after the verdict, which it cannot change",
                tried_per_fold=dict(naming=len(final.ASSOC), behaviour=len(R) // len(saved)), ladder=ladder, chosen_per_fold=dict(mean=float(np.mean([s["chosen"]["macro_f1"] for s in saved.values()])), per_fold={f: s["chosen"]["macro_f1"] for f, s in saved.items()}),
-               four_networks_minus_one=four, naming_chosen={f: s["assoc"] for f, s in saved.items()},
+               offsets_in_the_chosen_models=dict(gain=float(np.mean([v[2] - v[3] for v in O.values()])), per_fold={f: v[2] - v[3] for f, v in O.items()}), four_networks_minus_one=four, naming_chosen={f: s["assoc"] for f, s in saved.items()},
                boxes_that_no_longer_overlap_after_15_s=still_there(),
                naming_f1=dict(steps={n: dict(identity_f1=float(np.mean([x["steps"][n][0] for x in N])), name_changes=sum(x["steps"][n][1] for x in N)) for n in STEPS},
                               one_setting_for_all_folds=dict(lowest=float(o.min()), median=float(np.median(o)), highest=float(o.max()), best=final.ASSOC[int(o.argmax())]), best_per_fold=float(offered.max(1).mean()),
