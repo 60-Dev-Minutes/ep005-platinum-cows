@@ -179,7 +179,8 @@ that are all or nothing. On the laptop the same boxes give bit-identical reading
 
 **20:50 A second look at the parameter search, while writing it up.** Practice hours only. It changes no result (`scripts/parameter_search.py`).
 - *Correction:* each fold tried 96 behaviour settings. This repository said 128.
-- *The four-network average did not hold up.* It added 0.021 on fold 1, where it was designed, and nothing over all five folds (0.683 both ways).
+- *Two ideas did not hold up over five folds.* The four-network average added 0.021 on fold 1, where it was designed, and nothing overall (0.683 both ways).
+  The 50 history features in the trees added 0.001. The other 49 do the work: single frames 0.664, trees without history 0.681.
 - *The naming filter mostly keeps names steady.* Naming F1 goes from 0.828 to 0.837; name changes fall from 1,667 to 911.
 - *The naming grid was slightly too narrow.* All five folds picked the highest value on offer for three settings. Reaching further gives
   0.842 against 0.837.

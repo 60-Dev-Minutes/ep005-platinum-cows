@@ -5,7 +5,7 @@
   "behaviour": 96
  },
  "ladder": {
-  "single frames, one network, silent about cows out of sight": {
+  "single frames, silent about cows out of sight": {
    "mean": 0.6151077274293044,
    "per_fold": {
     "1": 0.5905922426277616,
@@ -15,7 +15,7 @@
     "5": 0.6150659865752337
    }
   },
-  "and guesses for up to 90 minutes": {
+  "plus guesses for up to 90 minutes": {
    "mean": 0.663510483888021,
    "per_fold": {
     "1": 0.6317389597190891,
@@ -25,7 +25,27 @@
     "5": 0.6577060633547649
    }
   },
-  "and memory of recent frames": {
+  "plus an offset per behaviour": {
+   "mean": 0.6604416156440525,
+   "per_fold": {
+    "1": 0.6421080153272269,
+    "2": 0.7298053708894574,
+    "3": 0.5852728218242687,
+    "4": 0.6944710311070811,
+    "5": 0.6505508390722283
+   }
+  },
+  "boosted trees, no history features": {
+   "mean": 0.6814736192407458,
+   "per_fold": {
+    "1": 0.625316480261897,
+    "2": 0.7498927435372893,
+    "3": 0.6413775372130631,
+    "4": 0.7099425150281492,
+    "5": 0.6808388201633303
+   }
+  },
+  "boosted trees, all features": {
    "mean": 0.6827835083200401,
    "per_fold": {
     "1": 0.6555726194492019,
@@ -35,7 +55,7 @@
     "5": 0.6765531853100321
    }
   },
-  "and four networks averaged": {
+  "plus four networks averaged": {
    "mean": 0.6829240137159489,
    "per_fold": {
     "1": 0.6764236333821053,
@@ -104,6 +124,16 @@
    "eps": 0.03,
    "beta": 0.0
   }
+ },
+ "boxes_that_no_longer_overlap_after_15_s": {
+  "all": 0.039127706903435554,
+  "walking": 0.6306584362139918,
+  "standing": 0.0552470372702811,
+  "feeding_up": 0.015905383360522024,
+  "feeding_down": 0.030063095385376718,
+  "licking": 0.028225806451612902,
+  "drinking": 0.08370535714285714,
+  "lying": 0.0035391071338288084
  },
  "naming_f1": {
   "steps": {
