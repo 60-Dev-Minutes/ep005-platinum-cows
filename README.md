@@ -3,7 +3,7 @@
 A **simulation** on public research footage: one fixed camera above a dairy pen, degraded to a budget 1080p
 profile, against neck-mounted UWB location and head-direction sensors. It answers *which cow did what, and when*,
 scored against human labels.
-The dataset is [MmCows](https://huggingface.co/datasets/neis-lab/mmcows) (CC BY-NC-SA 4.0): one barn in Indiana,
+The dataset is [MmCows](https://huggingface.co/datasets/neis-lab/mmcows) (CC BY-NC-SA 4.0): one barn in Wisconsin,
 25 July 2023, 16 cows. NZ$50 is a price hypothesis for the camera only. No real budget camera was tested.
 
 **Level reached: Silver.** One page: [`docs/SUMMARY.md`](docs/SUMMARY.md). Full results: [`reports/VERDICT.md`](reports/VERDICT.md). What the data looks like:
